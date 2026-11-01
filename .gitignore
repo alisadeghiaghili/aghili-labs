@@ -4,6 +4,11 @@ docs/preview/
 # Local dev tooling
 .claude/
 
+# Deploy bundle + course clone cache (built by tools/build_deploy.py)
+deploy/
+_build_work/
+_build_deploy.log
+
 # Python cache
 __pycache__/
 *.pyc
