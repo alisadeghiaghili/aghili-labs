@@ -1145,32 +1145,32 @@ const I18N = {
     aboutHeading: "از تجربهٔ صنعت تا آموزش آزاد",
     aboutCard1Title: "سابقه",
     aboutCard1Body: "دکترای مهندسی صنایع با گرایش اتوماسیون دارم. فعالیت حرفه‌ای‌ام در حوزهٔ داده را از سال ۱۳۹۱ شروع کردم و امروز در زمینهٔ برنامه‌نویسی، مهندسی داده، علم داده و حوزه‌های مرتبط با انقلاب صنعتی چهارم کار می‌کنم؛ از ساخت ETL و پایپ‌لاین‌های داده تا مدل‌سازی آماری، یادگیری ماشین و سامانه‌های صنعتی.<br /><br />در این مدت، در زمینهٔ هوش مصنوعی و داده به سازمان‌های زیادی در ایران مشاوره داده‌ام و در آموزشگاه‌های تهران، از جمله مرکز آموزش‌های دانشگاه صنعتی شریف، برنامه‌نویسی، داشبوردینگ، مهندسی داده و یادگیری ماشین تدریس می‌کنم. این دوره‌ها را هم بر پایهٔ همین تجربه‌های کاری و آموزشی ساخته‌ام.",
-    aboutCard2Title: "مأموریت",
-    aboutCard2Body: "اولویت من مردم کشورم هستند؛ آدم‌هایی که با وجود همهٔ سختی‌ها، هنوز برای یاد گرفتن و ساختن آینده‌ای بهتر تلاش می‌کنند. می‌خواهم هزینه، مانع دیگری بر سر راهشان نباشد. کسی که شوق یادگیری دارد، باید فرصت آن را هم داشته باشد؛ حتی اگر نتواند هزینهٔ یک دوره را پرداخت کند.<br /><br />اما یادگیری مرز نمی‌شناسد. آرزویم این است که این آموزش‌ها به آدم‌های بیشتری، در هر جای دنیا، برسند و به آن‌ها کمک کنند چیزی یاد بگیرند، مسئله‌ای را حل کنند یا قدمی برای بهتر کردن زندگی‌شان بردارند.<br /><br />تلاشم این است که با حمایت داوطلبانهٔ شما، این آموزش‌ها رایگان بمانند و روزبه‌روز بهتر و کامل‌تر شوند. اگر این مجموعه برایتان مفید بوده و امکان حمایت از آن را دارید، کمک شما فرصت ادامهٔ این مسیر را فراهم می‌کند؛ تا نفر بعدی هم بتواند بدون نگرانی از هزینه، یادگیری را شروع کند.",
-    aboutCard3Title: "روش آموزش",
-    aboutCard3Body: "هر دوره یک محیط تعاملی است: سندباکس زنده، چالش‌های پلکانی، بازخورد فوری و بصری‌سازی مفاهیم. یادگیری با دست و آزمودن — نه فقط با خواندن.",
-    supportHeading: "اگر این مسیر برایتان مفید است، کنارش بایستید",
-    supportLede: "دونیت مالی مستقیم‌ترین کمک است و چرخهٔ تولید محتوا را زنده نگه می‌دارد. اما اگر فعلاً نمی‌توانید، اشتراک‌گذاری یا مشارکت فنی همان‌قدر دلگرم‌کننده است — شاید حتی بیشتر.",
-    supportDonateTitle: "دونیت",
-    supportDonateBody: "کمک مالی کوچک هم اثر دارد. اگر این آموزش‌ها مسیر کاری یا یادگیری شما را تغییر داده، یک دونیت چرخهٔ ساخت دوره‌های بعدی را روشن نگه می‌دارد.",
+    aboutCard2Title: "فرصت یادگیری، فارغ از توان مالی",
+    aboutCard2Body: "می‌خواهم کسی به‌خاطر هزینهٔ دوره از یادگیری بازنماند. این مجموعه را با اولویت مردم ایران توسعه می‌دهم، اما مخاطبش هر کسی است که می‌خواهد یاد بگیرد، هر جای دنیا که باشد.<br /><br />هدفم این است که تجربه‌های کاری و آموزشی‌ام را به آموزش‌هایی رایگان، کاربردی و قابل‌فهم تبدیل کنم؛ آموزش‌هایی که به یادگیرنده کمک کنند مسئله حل کند و آموخته‌هایش را به کار بگیرد.",
+    aboutCard3Title: "یادگیری با تمرین و تجربه",
+    aboutCard3Body: "فقط به خواندن اکتفا نکنید. تمرین‌ها را انجام دهید، نتیجه را بررسی کنید و راه‌های مختلف را امتحان کنید. هدف این است که هم مفهوم را بفهمید و هم بتوانید از آن استفاده کنید.",
+    supportHeading: "به ادامهٔ این آموزش‌ها کمک کنید",
+    supportLede: "اگر این آموزش‌ها برایتان مفید بوده‌اند، می‌توانید با حمایت مالی، معرفی دوره‌ها به دیگران یا مشارکت در بهبود محتوا و کد به ادامهٔ کار کمک کنید. استفاده از دوره‌ها رایگان است و حمایت کاملاً اختیاری.",
+    supportDonateTitle: "حمایت مالی",
+    supportDonateBody: "اگر این آموزش‌ها برایتان مفید بوده‌اند و امکان حمایت دارید، کمک مالی شما به من فرصت می‌دهد زمان بیشتری برای ساخت دوره‌های تازه و بهبود دوره‌های موجود بگذارم. هر مبلغی، حتی کوچک، کمک‌کننده است.",
     supportDonateBtn: "حمایت مالی",
-    supportShareTitle: "اشتراک‌گذاری",
-    supportShareBody: "دوره‌ها را به کسانی برسانید که به آن‌ها نیاز دارند. اگر می‌دانید کسی به دنبال یادگیری Python، SQL، داده یا هر مسیر دیگری است، از فهرست زیر لینک همان دوره را کپی کنید و برایش بفرستید.",
-    supportShareBtn: "مشاهدهٔ فهرست دوره‌ها",
-    supportContribTitle: "مشارکت",
-    supportContribBody: "باگ، بهبود مستندات، ترجمه، مثال نو، یا ایدهٔ سطح جدید — هر مشارکت فنی همان‌قدر ارزشمند است که حمایت مالی. مخزن‌ها روی گیت‌هاب باز هستند.",
-    supportContribBtn: "گیت‌هاب من",
+    supportShareTitle: "معرفی به دیگران",
+    supportShareBody: "اگر دوره‌ای برایتان مفید بوده، آن را به کسی معرفی کنید که فکر می‌کنید به کارش می‌آید. فرستادن لینک یک دورهٔ مرتبط، راه ساده‌ای برای کمک به یادگیری دیگران و دیده‌شدن این مجموعه است.",
+    supportShareBtn: "پیدا کردن دوره برای معرفی",
+    supportContribTitle: "مشارکت در بهبود دوره‌ها",
+    supportContribBody: "اگر خطایی در محتوا یا کد دیدید، گزارشش کنید. می‌توانید با اصلاح توضیح‌ها، پیشنهاد تمرین، ترجمه یا بهبود کد هم مشارکت کنید. برای کمک‌کردن لازم نیست حتماً برنامه‌نویس باشید.",
+    supportContribBtn: "مشارکت در گیت‌هاب",
     langFa: "فا",
     authorName: "علی صادقی عقیلی",
     authorSub: "Ali Sadeghi Aghili",
     donateTabDomestic: "ریالی (کافی‌بده)",
     donateTabInternational: "ارزی (Buy Me a Coffee)",
-    donateBtnDomestic: "پرداخت با کافی‌بده",
-    donateBtnInternational: "☕ Buy Me a Coffee",
+    donateBtnDomestic: "حمایت از طریق کافی‌بده",
+    donateBtnInternational: "حمایت از طریق Buy Me a Coffee",
     footerCoffeeBede: "کافی‌بده",
     footerBmc: "Buy Me a Coffee",
-    coursesHeading: "یک مسیر یادگیری، نُه دسته",
-    coursesLede: "از پایهٔ برنامه‌نویسی تا مهندسی داده، یادگیری ماشین و ابر. هر دوره یک دکمه است — روی هر کدام کلیک کنید و مستقیم وارد محیط تعاملی شوید.",
+    coursesHeading: "با تمرین یاد بگیرید",
+    coursesLede: "دوره‌های تعاملی برای یادگیری برنامه‌نویسی و کار با داده؛ مفاهیم را یاد بگیرید، تمرین کنید و در حل مسئله به کار ببرید.",
     searchPlaceholder: "جستجوی دوره‌ها…",
     searchAria: "جستجو در دوره‌ها",
     emptyTitle: "نتیجه‌ای پیدا نشد",
@@ -1277,32 +1277,32 @@ const I18N = {
     aboutHeading: "From Industry Practice to Open Education",
     aboutCard1Title: "Background",
     aboutCard1Body: "I hold a PhD in Industrial Engineering, specializing in automation. I began my professional career in the data field in 2012. Today, my work spans programming, data engineering, data science, and areas related to Industry 4.0—from building resilient ETL pipelines to statistical modeling, ML, and industrial telemetry systems.<br /><br />During this time, I have consulted for numerous organizations and taught programming, dashboarding, and machine learning at prestigious institutions in Tehran, including Sharif University of Technology. These courses distill that exact real-world engineering experience.",
-    aboutCard2Title: "Mission",
-    aboutCard2Body: "My priority has always been the people of my home country—those who, despite every hardship, keep striving to learn and build a brighter future. I want cost never to stand as another hurdle in their path. Whoever has the hunger to learn deserves the chance to do so.<br /><br />Yet learning knows no geographic borders. My wish is for these courses to reach curious minds worldwide, helping them master skills, solve problems, or improve their lives.<br /><br />With your voluntary sponsorship, these courses will remain 100% free and keep expanding—ensuring the next person can begin learning without financial worry.",
-    aboutCard3Title: "Pedagogy",
-    aboutCard3Body: "Every course is a standalone interactive environment: browser sandboxes, leveled challenges, instant validation, and intuitive mental models. True mastery comes from active doing, not passive viewing.",
-    supportHeading: "If this platform helps you, stand with it",
-    supportLede: "Financial sponsorship directly sustains new course authoring and infrastructure. But if you cannot donate, sharing these courses or contributing code is just as meaningful—perhaps even more.",
-    supportDonateTitle: "Donate",
-    supportDonateBody: "Every contribution counts. If these courses advanced your career or learning path, a small sponsorship keeps the next release cycle alive.",
+    aboutCard2Title: "A chance to learn, regardless of what you can afford",
+    aboutCard2Body: "I don't want anyone to be kept from learning by the cost of a course. I build this collection with the people of Iran as my first priority, but it is for anyone who wants to learn, wherever they are in the world.<br /><br />My goal is to turn my work and teaching experience into free, practical and understandable courses that help learners solve problems and apply what they have learned.",
+    aboutCard3Title: "Learning through practice and experience",
+    aboutCard3Body: "Don't just read. Do the exercises, check your results and try different approaches. The goal is to understand the concept and to be able to use it.",
+    supportHeading: "Help keep these courses going",
+    supportLede: "If these courses have been useful to you, you can help by donating, recommending courses to others, or contributing to the content and code. Using the courses is free, and support is entirely optional.",
+    supportDonateTitle: "Financial support",
+    supportDonateBody: "If these courses have helped you and you are able to give, your support lets me spend more time building new courses and improving existing ones. Any amount, even a small one, helps.",
     supportDonateBtn: "Support Financially",
-    supportShareTitle: "Share",
-    supportShareBody: "Introduce these courses to colleagues and students. If you know anyone learning Python, SQL, data, or cloud, copy the course link and share it.",
-    supportShareBtn: "Go to Course Catalog",
-    supportContribTitle: "Contribute",
-    supportContribBody: "Bug fixes, documentation improvements, translations, new interactive challenges, or architecture reviews—every technical contribution is deeply appreciated.",
-    supportContribBtn: "My GitHub",
+    supportShareTitle: "Recommend to others",
+    supportShareBody: "If a course helped you, recommend it to someone who could use it. Sending the link to a relevant course is a simple way to help others learn and to help this collection get noticed.",
+    supportShareBtn: "Find a course to recommend",
+    supportContribTitle: "Help improve the courses",
+    supportContribBody: "If you spot a mistake in the content or code, report it. You can also contribute by improving explanations, suggesting exercises, translating, or improving code. You don't have to be a programmer to help.",
+    supportContribBtn: "Contribute on GitHub",
     langFa: "FA",
     authorName: "Ali Sadeghi Aghili",
     authorSub: "Founder & Author",
     donateTabDomestic: "Iran / Rial (CoffeeBede)",
     donateTabInternational: "International (Buy Me a Coffee)",
-    donateBtnDomestic: "Support with CoffeeBede",
-    donateBtnInternational: "☕ Buy Me a Coffee",
+    donateBtnDomestic: "Support via CoffeeBede",
+    donateBtnInternational: "Support via Buy Me a Coffee",
     footerCoffeeBede: "CoffeeBede",
     footerBmc: "Buy Me a Coffee",
-    coursesHeading: "One Learning Path, Nine Disciplines",
-    coursesLede: "From programming fundamentals to data engineering, machine learning, and cloud. Each course is an interactive in-browser sandbox—click any card to launch immediately.",
+    coursesHeading: "Learn by practicing",
+    coursesLede: "Interactive courses for learning programming and working with data. Learn the concepts, practice, and apply them to solve real problems.",
     searchPlaceholder: "Search courses…",
     searchAria: "Search courses",
     emptyTitle: "No courses found",
@@ -1409,32 +1409,32 @@ const I18N = {
     aboutHeading: "Aus der Industriepraxis zur freien Bildung",
     aboutCard1Title: "Werdegang",
     aboutCard1Body: "Ich habe in Industrial Engineering mit Schwerpunkt Automatisierung promoviert. Seit 2012 bin ich beruflich im Datenbereich tätig. Heute arbeite ich in der Programmierung, im Data Engineering, in der Data Science und in Bereichen rund um Industry 4.0 – von ETL-Pipelines bis hin zu statistischer Modellierung, maschinellem Lernen und industrieller Telemetrie.<br /><br />In dieser Zeit habe ich zahlreiche Unternehmen beraten und an führenden Institutionen in Teheran, unter anderem an der Sharif University of Technology, unterrichtet. Diese Kurse destillieren diese fundierte Praxiserfahrung.",
-    aboutCard2Title: "Mission",
-    aboutCard2Body: "Meine Priorität gilt den Menschen in meiner Heimat – jenen, die trotz aller Widrigkeiten unermüdlich lernen und an einer besseren Zukunft bauen. Kosten dürfen kein Hindernis sein. Wer den Wissensdrang hat, verdient auch die Chance dazu.<br /><br />Doch Lernen kennt keine Landesgrenzen. Ich wünsche mir, dass diese Kurse Menschen überall auf der Welt erreichen und ihnen helfen, neue Fähigkeiten zu erlernen.<br /><br />Durch freiwillige Unterstützung bleiben diese Kurse dauerhaft kostenlos und wachsen kontinuierlich weiter.",
-    aboutCard3Title: "Pädagogik",
-    aboutCard3Body: "Jeder Kurs ist eine eigenständige interaktive Umgebung: Browser-Sandboxen, gestufte Aufgaben, sofortiges Feedback und intuitive mentale Modelle. Wahres Verständnis entsteht durch aktives Tun.",
-    supportHeading: "Wenn Ihnen dieser Weg hilft, unterstützen Sie ihn",
-    supportLede: "Finanzielle Unterstützung sichert die Entwicklung neuer Kurse. Wenn Sie aktuell nicht spenden können, ist das Teilen dieser Kurse oder technische Mitwirkung genauso wertvoll.",
-    supportDonateTitle: "Spenden",
-    supportDonateBody: "Jeder Beitrag zählt. Wenn diese Kurse Ihre berufliche Laufbahn vorangebracht haben, hilft eine Spende, den nächsten Entwicklungszyklus zu finanzieren.",
+    aboutCard2Title: "Lernchancen, unabhängig vom Geldbeutel",
+    aboutCard2Body: "Niemand soll wegen der Kosten eines Kurses vom Lernen abgehalten werden. Ich entwickle diese Sammlung vorrangig für die Menschen im Iran, sie steht aber allen offen, die lernen möchten, egal wo auf der Welt.<br /><br />Mein Ziel ist es, meine Berufs- und Lehrerfahrung in kostenlose, praxisnahe und verständliche Kurse zu verwandeln, die Lernenden helfen, Probleme zu lösen und das Gelernte anzuwenden.",
+    aboutCard3Title: "Lernen durch Praxis und Erfahrung",
+    aboutCard3Body: "Lesen allein reicht nicht. Bearbeiten Sie die Übungen, prüfen Sie Ihre Ergebnisse und probieren Sie verschiedene Ansätze aus. Ziel ist, das Konzept zu verstehen und es auch anwenden zu können.",
+    supportHeading: "Helfen Sie, diese Kurse weiterzuführen",
+    supportLede: "Wenn Ihnen diese Kurse genützt haben, können Sie mit einer Spende, einer Empfehlung an andere oder einem Beitrag zu Inhalt und Code helfen. Die Nutzung der Kurse ist kostenlos, jede Unterstützung ist freiwillig.",
+    supportDonateTitle: "Finanzielle Unterstützung",
+    supportDonateBody: "Wenn Ihnen diese Kurse geholfen haben und Sie unterstützen können, gibt mir Ihre Spende die Möglichkeit, mehr Zeit in neue Kurse und die Verbesserung bestehender Kurse zu stecken. Jeder Betrag, auch ein kleiner, hilft.",
     supportDonateBtn: "Finanziell unterstützen",
-    supportShareTitle: "Teilen",
-    supportShareBody: "Erzählen Sie Kolleginnen, Kollegen und Studierenden von diesen Kursen. Wenn jemand Python, SQL, Daten oder Cloud lernen möchte, senden Sie den Link weiter.",
-    supportShareBtn: "Zum Kurskatalog",
-    supportContribTitle: "Mitwirken",
-    supportContribBody: "Fehlerbehebungen, Verbesserungen der Dokumentation, Übersetzungen oder neue interaktive Aufgaben – jeder technische Beitrag ist willkommen.",
-    supportContribBtn: "Mein GitHub",
+    supportShareTitle: "Weiterempfehlen",
+    supportShareBody: "Wenn Ihnen ein Kurs geholfen hat, empfehlen Sie ihn jemandem, dem er nützen könnte. Den Link zu einem passenden Kurs zu schicken ist eine einfache Art, anderen beim Lernen zu helfen und diese Sammlung bekannter zu machen.",
+    supportShareBtn: "Kurs zum Empfehlen finden",
+    supportContribTitle: "Beim Verbessern der Kurse helfen",
+    supportContribBody: "Wenn Sie einen Fehler in Inhalt oder Code entdecken, melden Sie ihn. Sie können auch helfen, indem Sie Erklärungen verbessern, Übungen vorschlagen, übersetzen oder Code verbessern. Man muss kein Programmierer sein, um zu helfen.",
+    supportContribBtn: "Auf GitHub mitmachen",
     langFa: "FA",
     authorName: "Ali Sadeghi Aghili",
     authorSub: "Gründer & Autor",
     donateTabDomestic: "Iran / Rial (CoffeeBede)",
     donateTabInternational: "International (Buy Me a Coffee)",
-    donateBtnDomestic: "Mit CoffeeBede unterstützen",
-    donateBtnInternational: "☕ Buy Me a Coffee",
+    donateBtnDomestic: "Unterstützen über CoffeeBede",
+    donateBtnInternational: "Unterstützen über Buy Me a Coffee",
     footerCoffeeBede: "CoffeeBede",
     footerBmc: "Buy Me a Coffee",
-    coursesHeading: "Ein Lernpfad, neun Fachbereiche",
-    coursesLede: "Von Grundlagen der Programmierung bis hin zu Data Engineering, Machine Learning und Cloud. Jeder Kurs ist eine interaktive Sandbox – mit einem Klick direkt starten.",
+    coursesHeading: "Lernen durch Üben",
+    coursesLede: "Interaktive Kurse zum Programmieren und zum Arbeiten mit Daten. Konzepte verstehen, üben und bei der Lösung von Problemen anwenden.",
     searchPlaceholder: "Kurse durchsuchen…",
     searchAria: "Kurse durchsuchen",
     emptyTitle: "Keine Kurse gefunden",
@@ -1547,6 +1547,12 @@ const STATUS_META = {
  * @type {Record<string, { countApi?: string, badgeUrl?: string, baseCount?: number }>}
  */
 const KNOWN_COURSE_VISITORS = {
+  "learn-python": {
+    // Abacus-backed (learn-python's own counter is the source of truth).
+    abacusApi: "https://abacus.jasoncameron.dev",
+    abacusNamespace: "alisadeghiaghili.github.io",
+    abacusKey: "learn-python-unique-visitors",
+  },
   "learn-r": {
     countApi: "https://countapi.mileshilliard.com/api/v1/get/alisadeghiaghili-learn-r",
     historicalOffset: 18,
@@ -2513,12 +2519,19 @@ async function fetchRepoVisitorConfig(slug) {
           const apiBase = countApiBaseMatch ? countApiBaseMatch[1] : "https://countapi.mileshilliard.com/api/v1";
           countApi = `${apiBase}/get/${countKeyMatch[1]}`;
         }
+        const badgeUrl = countApi ? undefined : (badgeMatch ? badgeMatch[1] : undefined);
+        const baseCount = baseCountMatch ? Number.parseInt(baseCountMatch[1], 10) : undefined;
+        // The file exists but declares none of the recognized counters
+        // (e.g. an Abacus-only client). Report "no config" so the caller
+        // falls back to the curated registry instead of using this empty
+        // result.
+        if (!countApi && !badgeUrl && baseCount === undefined) return null;
 
         return {
-          badgeUrl: countApi ? undefined : (badgeMatch ? badgeMatch[1] : undefined),
+          badgeUrl,
           countApi,
           historicalOffset: offsetMatch ? Number.parseInt(offsetMatch[1], 10) : 0,
-          baseCount: baseCountMatch ? Number.parseInt(baseCountMatch[1], 10) : undefined,
+          baseCount,
           hasOffset,
         };
       }
@@ -2546,7 +2559,49 @@ async function fetchCourseVisitorCount(slug) {
   // If this course has no visitor counter configured in repo or registry, do not guess
   if (!config) return null;
 
-  // 3. Try primary CountAPI if available (read-only 'get', zero increment)
+  // 3. Abacus counter. The course's own counter is the source of truth, so the
+  //    badge always shows the same server total the course site shows. A first
+  //    visit from this browser sends one `hit` so the aghili-labs page view is
+  //    counted too; every later load only `get`s, so no double-counting.
+  if (config.abacusApi && config.abacusKey) {
+    let countedKey = null;
+    let shouldHit = false;
+    try {
+      countedKey = `aghili-labs:course-counted:${slug}:v1`;
+      shouldHit = localStorage.getItem(countedKey) === null;
+      if (shouldHit) localStorage.setItem(countedKey, new Date().toISOString());
+    } catch {
+      shouldHit = false;
+    }
+    try {
+      const action = shouldHit ? "hit" : "get";
+      const url = `${config.abacusApi}/${action}/${encodeURIComponent(config.abacusNamespace)}/${encodeURIComponent(config.abacusKey)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      clearTimeout(timer);
+      if (res.ok || (action === "get" && res.status === 404)) {
+        const value = action === "get" && res.status === 404
+          ? 0
+          : Number((await res.json())?.value);
+        if (Number.isInteger(value) && value >= 0) {
+          const total = value + (config.historicalOffset || 0);
+          return config.baseCount ? Math.max(config.baseCount, total) : total;
+        }
+      }
+    } catch {}
+    // No valid value: if this was a first visit whose hit may not have reached
+    // the server, release the slot so the next load retries (the visit isn't
+    // lost). Mirrors the site-wide counter's failed-hit handling.
+    if (shouldHit && countedKey) {
+      try {
+        localStorage.removeItem(countedKey);
+      } catch {}
+    }
+    return config.baseCount ?? null;
+  }
+
+  // 4. Try primary CountAPI if available (read-only 'get', zero increment)
   if (config.countApi) {
     try {
       const controller = new AbortController();
@@ -2563,7 +2618,7 @@ async function fetchCourseVisitorCount(slug) {
     } catch {}
   }
 
-  // 4. Try SVG Badge API (visitorbadge.io) if no countApi configured
+  // 5. Try SVG Badge API (visitorbadge.io) if no countApi configured
   if (config.badgeUrl) {
     try {
       const controller = new AbortController();
