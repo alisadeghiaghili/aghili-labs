@@ -1553,6 +1553,15 @@ const KNOWN_COURSE_VISITORS = {
     abacusNamespace: "alisadeghiaghili.github.io",
     abacusKey: "learn-python-unique-visitors",
   },
+  "learn-sql": {
+    // Abacus-backed (learn-sql's own counter is the source of truth; its site
+    // displays `historicalOffset + server value`, so mirror that here). The
+    // landing page sends one `hit` per unique browser, then only `get`s.
+    abacusApi: "https://abacus.jasoncameron.dev",
+    abacusNamespace: "alisadeghiaghili.github.io",
+    abacusKey: "learn-sql-unique-visitors",
+    historicalOffset: 33,
+  },
   "learn-r": {
     countApi: "https://countapi.mileshilliard.com/api/v1/get/alisadeghiaghili-learn-r",
     historicalOffset: 18,
