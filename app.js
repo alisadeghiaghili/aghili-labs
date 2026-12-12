@@ -1555,12 +1555,15 @@ const KNOWN_COURSE_VISITORS = {
   },
   "learn-sql": {
     // Abacus-backed (learn-sql's own counter is the source of truth; its site
-    // displays `historicalOffset + server value`, so mirror that here). The
-    // landing page sends one `hit` per unique browser, then only `get`s.
+    // displays `max(historicalOffset + server value, baseCount)`, so mirror
+    // that here). The landing page sends one `hit` per unique browser, then
+    // only `get`s. `baseCount` is the course's own offline floor, so the badge
+    // paints a real number before/independent of the counter API.
     abacusApi: "https://abacus.jasoncameron.dev",
     abacusNamespace: "alisadeghiaghili.github.io",
     abacusKey: "learn-sql-unique-visitors",
     historicalOffset: 33,
+    baseCount: 33,
   },
   "learn-r": {
     countApi: "https://countapi.mileshilliard.com/api/v1/get/alisadeghiaghili-learn-r",
