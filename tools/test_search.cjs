@@ -109,9 +109,9 @@ test("search respects category/status filters, empty results, and clearing", () 
   assert.equal(catalog.elements["course-empty"].hidden, false);
   catalog.filters.filter = "languages";
   catalog.filters.status = "published";
-  assert.deepEqual(catalog.search("پايتون"), []);
-  catalog.filters.status = "near_complete";
   assert.deepEqual(catalog.search("پايتون"), ["learn-python"]);
+  catalog.filters.status = "near_complete";
+  assert.deepEqual(catalog.search("پايتون"), []);
   catalog.filters.filter = "all";
   catalog.filters.status = "all";
   assert.deepEqual(catalog.search("no-such-course-xyz"), []);

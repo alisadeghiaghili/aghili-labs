@@ -2510,14 +2510,24 @@ async function fetchRepoVisitorConfig(slug) {
         const badgeMatch = text.match(/BADGE_URL\s*=\s*['"]([^'"]+)['"]/);
         const countKeyMatch = text.match(/COUNT_KEY\s*=\s*['"]([^'"]+)['"]/);
         const countApiBaseMatch = text.match(/COUNT_API_BASE\s*=\s*['"]([^'"]+)['"]/);
+        const abacusApiMatch = text.match(/COUNTER_API\s*=\s*['"]([^'"]+)['"]/);
+        const abacusNamespaceMatch = text.match(/COUNTER_NAMESPACE\s*=\s*['"]([^'"]+)['"]/);
+        const abacusKeyMatch = text.match(/COUNTER_KEY\s*=\s*[`'"](?:\${COURSE_SLUG}|([a-zA-Z0-9_-]+))?([^`'"]*)[`'"]/);
         const baseCountMatch = text.match(/(?:BASE_COUNT|BASELINE_FALLBACK)\s*=\s*(\d+)/);
         const offsetMatch = text.match(/HISTORICAL_OFFSET\s*=\s*(\d+)/);
         const hasOffset = /BASE_COUNT\s*\+\s*\(\s*parsed\s*-\s*1\s*\)/.test(text);
 
         let countApi = undefined;
+        let exactServerCount = false;
         if (countKeyMatch) {
           const apiBase = countApiBaseMatch ? countApiBaseMatch[1] : "https://countapi.mileshilliard.com/api/v1";
           countApi = `${apiBase}/get/${countKeyMatch[1]}`;
+        } else if (abacusApiMatch && abacusNamespaceMatch) {
+          const key = abacusKeyMatch
+            ? `${slug}${abacusKeyMatch[2] || ""}`
+            : `${slug}-unique-visitors`;
+          countApi = `${abacusApiMatch[1]}/get/${abacusNamespaceMatch[1]}/${key}`;
+          exactServerCount = true;
         }
         const badgeUrl = countApi ? undefined : (badgeMatch ? badgeMatch[1] : undefined);
         const baseCount = baseCountMatch ? Number.parseInt(baseCountMatch[1], 10) : undefined;
@@ -2533,6 +2543,7 @@ async function fetchRepoVisitorConfig(slug) {
           historicalOffset: offsetMatch ? Number.parseInt(offsetMatch[1], 10) : 0,
           baseCount,
           hasOffset,
+          exactServerCount,
         };
       }
     } catch {}
@@ -2612,6 +2623,7 @@ async function fetchCourseVisitorCount(slug) {
         const data = await res.json();
         if (typeof data.value === "number" && Number.isFinite(data.value) && data.value > 0) {
           const total = data.value + (config.historicalOffset || 0);
+          if (config.exactServerCount) return total;
           return config.baseCount ? Math.max(config.baseCount, total) : total;
         }
       }
