@@ -46,26 +46,38 @@ jobs:
             prev = JSON.parse(fs.readFileSync(FILE, "utf8"));
           } catch {}
 
-          const out = {};
-          for (const key of KEYS) {
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+          async function fetchKeyOnce(key) {
             try {
               const res = await fetch(`${API}/get/${NS}/${key}`, {
                 signal: AbortSignal.timeout(20000),
               });
-              if (res.status === 404) {
-                out[key] = 0; // counter exists but has never been hit
-                continue;
-              }
+              if (res.status === 404) return 0; // counter exists but has never been hit
               if (res.ok) {
                 const value = Number((await res.json()).value);
-                if (Number.isInteger(value) && value >= 0) {
-                  out[key] = value;
-                  continue;
-                }
+                if (Number.isInteger(value) && value >= 0) return value;
               }
             } catch {}
-            // Fetch failed: keep the last known value instead of losing it.
-            if (typeof prev[key] === "number") out[key] = prev[key];
+            return undefined;
+          }
+
+          const out = {};
+          for (const [index, key] of KEYS.entries()) {
+            // Back-to-back requests can trip rate limiting: retry once after a
+            // pause, and space the keys out.
+            let value = await fetchKeyOnce(key);
+            if (value === undefined) {
+              await sleep(2000);
+              value = await fetchKeyOnce(key);
+            }
+            if (value !== undefined) {
+              out[key] = value;
+            } else if (typeof prev[key] === "number") {
+              // Fetch failed: keep the last known value instead of losing it.
+              out[key] = prev[key];
+            }
+            if (index < KEYS.length - 1) await sleep(1500);
           }
 
           if (Object.keys(out).length === 0) {
