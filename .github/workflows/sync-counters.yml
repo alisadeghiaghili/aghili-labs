@@ -1,0 +1,92 @@
+name: Sync visitor counters
+
+# Publishes Abacus counter values to stats/counters.json so the landing page
+# can show real visitor numbers on networks where abacus.jasoncameron.dev is
+# unreachable (e.g. Iran). The landing page reads the file via
+# raw.githubusercontent.com as a fallback when the live counter API fails.
+# GitHub-hosted runners are not behind that filter, so this sync keeps working.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-counters.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-counters
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch counters from Abacus
+        run: |
+          cat > /tmp/sync-counters.mjs <<'EOF'
+          import fs from "node:fs";
+
+          const API = "https://abacus.jasoncameron.dev";
+          const NS = "alisadeghiaghili.github.io";
+          const FILE = "stats/counters.json";
+          const KEYS = [
+            "learn-sql-unique-visitors",
+            "learn-python-unique-visitors",
+          ];
+
+          let prev = {};
+          try {
+            prev = JSON.parse(fs.readFileSync(FILE, "utf8"));
+          } catch {}
+
+          const out = {};
+          for (const key of KEYS) {
+            try {
+              const res = await fetch(`${API}/get/${NS}/${key}`, {
+                signal: AbortSignal.timeout(20000),
+              });
+              if (res.status === 404) {
+                out[key] = 0; // counter exists but has never been hit
+                continue;
+              }
+              if (res.ok) {
+                const value = Number((await res.json()).value);
+                if (Number.isInteger(value) && value >= 0) {
+                  out[key] = value;
+                  continue;
+                }
+              }
+            } catch {}
+            // Fetch failed: keep the last known value instead of losing it.
+            if (typeof prev[key] === "number") out[key] = prev[key];
+          }
+
+          if (Object.keys(out).length === 0) {
+            console.log("No counters resolved; leaving the file untouched.");
+            process.exit(0);
+          }
+
+          fs.mkdirSync("stats", { recursive: true });
+          fs.writeFileSync(FILE, JSON.stringify(out, null, 2) + "\n");
+          console.log(JSON.stringify(out));
+          EOF
+          node /tmp/sync-counters.mjs
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats/counters.json
+          if git diff --cached --quiet; then
+            echo "No counter changes."
+          else
+            git commit -m "chore: sync visitor counters"
+            git push
+          fi

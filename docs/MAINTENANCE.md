@@ -44,6 +44,19 @@ python tools/test_counter.py --hit
 
 Live smoke check against the real Abacus counter. The default is read-only (two `get` calls must return the same `{value: int}`). `--hit` also sends one real `hit` and checks it adds exactly 1, which increases the public number, so use it sparingly. Needs network access to `abacus.jasoncameron.dev`.
 
+### Repo-synced counter snapshot
+
+The counter APIs (`abacus.jasoncameron.dev`, `countapi.mileshilliard.com`,
+`api.visitorbadge.io`) are unreachable from some networks — notably Iran, the
+primary audience. `.github/workflows/sync-counters.yml` therefore fetches the
+Abacus values every 6 hours from GitHub-hosted runners (not behind that
+filter) and commits them to `stats/counters.json`. When a course's live
+counter fetch fails, the landing page falls back to that snapshot (read via
+`raw.githubusercontent.com`, which stays reachable) and applies the same
+`historicalOffset`/`baseCount` rules. To sync another Abacus key, add it to
+`KEYS` in the workflow; keys outside Abacus need a matching branch in
+`fetchCourseVisitorCount`.
+
 ## Deploy
 
 ```powershell

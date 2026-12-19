@@ -2461,6 +2461,49 @@ async function setupVisitors() {
   } catch {}
 }
 
+/**
+ * Repo-synced snapshot of Abacus counter values, published by
+ * .github/workflows/sync-counters.yml. Used when the live counter API is
+ * unreachable (e.g. blocked networks): raw.githubusercontent.com stays
+ * reachable there. Fetched at most once per page load, shared by all courses.
+ * @type {Promise<Record<string, number> | null> | null}
+ */
+let syncedCountersPromise = null;
+
+function fetchSyncedCounters() {
+  if (!syncedCountersPromise) {
+    syncedCountersPromise = (async () => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(
+          "https://raw.githubusercontent.com/alisadeghiaghili/aghili-labs/main/stats/counters.json",
+          { cache: "no-store", signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && typeof data === "object" ? data : null;
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return syncedCountersPromise;
+}
+
+/**
+ * Last known Abacus value for a counter key from the repo-synced snapshot.
+ * @param {string | undefined} abacusKey
+ * @returns {Promise<number | null>}
+ */
+async function fetchSyncedCounter(abacusKey) {
+  if (!abacusKey) return null;
+  const counters = await fetchSyncedCounters();
+  const value = counters ? counters[abacusKey] : null;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
 const REPO_VISITOR_PATHS = [
   "src/ui/visitor-counter.ts",
   "js/visitor-counter.js",
@@ -2620,6 +2663,13 @@ async function fetchCourseVisitorCount(slug) {
       try {
         localStorage.removeItem(countedKey);
       } catch {}
+    }
+    // Live counter unreachable (blocked network or outage): fall back to the
+    // repo-synced snapshot so the badge still shows a real number.
+    const synced = await fetchSyncedCounter(config.abacusKey);
+    if (synced !== null) {
+      const syncedTotal = synced + (config.historicalOffset || 0);
+      return config.baseCount ? Math.max(config.baseCount, syncedTotal) : syncedTotal;
     }
     return config.baseCount ?? null;
   }
