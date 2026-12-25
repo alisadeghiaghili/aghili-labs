@@ -14,6 +14,7 @@ const BASE = "https://alisadeghiaghili.github.io";
  * @property {string} logo
  * @property {"published" | "near_complete" | "in_development" | "planned"} status
  * @property {string[]} contentLanguages
+ * @property {string[]} [keywords]
  */
 
 /** @type {Record<string, { title: string, blurb: string, courses: Course[] }>} */
@@ -343,8 +344,9 @@ const CATEGORIES = {
         en: "pip · conda · uv",
         desc: "تعارض وابستگی‌ها رایج‌ترین علت خرابی محیط توسعه است. مقایسه pip، conda و uv، محیط‌های مجازی و بیلدهای تکرارپذیر.",
         logo: "pkgm",
-        status: "in_development",
-        contentLanguages: ["en"],
+        status: "published",
+        contentLanguages: ["fa", "en", "de"],
+        keywords: ["package", "pakage", "package manager", "پکیج", "مدیریت پکیج"],
       },
       {
         slug: "learn-kibana",
@@ -1565,6 +1567,18 @@ const KNOWN_COURSE_VISITORS = {
     historicalOffset: 33,
     baseCount: 33,
   },
+  "learn-pkgm": {
+    // Abacus-backed (learn-pkgm's own counter is the source of truth; its site
+    // displays `max(SEED_COUNT + server value, floor)` with SEED_COUNT = 11,
+    // so mirror that here). The landing page sends one `hit` per unique
+    // browser, then only `get`s. `baseCount` is the course's own offline
+    // floor, so the badge paints a real number before/independent of the API.
+    abacusApi: "https://abacus.jasoncameron.dev",
+    abacusNamespace: "alisadeghiaghili.github.io",
+    abacusKey: "learn-pkgm-unique-visitors",
+    historicalOffset: 11,
+    baseCount: 11,
+  },
   "learn-r": {
     countApi: "https://countapi.mileshilliard.com/api/v1/get/alisadeghiaghili-learn-r",
     historicalOffset: 18,
@@ -1719,7 +1733,8 @@ function normalizeSearchText(text) {
 function courseSearchText(course) {
   const enDesc = (typeof COURSE_DESC_EN !== "undefined" && COURSE_DESC_EN[course.slug]) || "";
   const deDesc = (typeof COURSE_DESC_DE !== "undefined" && COURSE_DESC_DE[course.slug]) || "";
-  return normalizeSearchText([course.title, course.en, course.desc, enDesc, deDesc, course.slug].join(" "));
+  const keywords = Array.isArray(course.keywords) ? course.keywords : [];
+  return normalizeSearchText([course.title, course.en, course.desc, enDesc, deDesc, course.slug, ...keywords].join(" "));
 }
 
 /**
@@ -2614,12 +2629,14 @@ async function fetchRepoVisitorConfig(slug) {
  * @returns {Promise<number | null>}
  */
 async function fetchCourseVisitorCount(slug) {
-  // 1. Discover configuration dynamically from repo files
-  let config = await fetchRepoVisitorConfig(slug);
+  // 1. Prefer curated Abacus configuration (carries exact offset, floor, and
+  //    repo-synced stats/counters.json fallback for filtered networks).
+  const known = KNOWN_COURSE_VISITORS[slug];
+  let config = known?.abacusApi ? known : await fetchRepoVisitorConfig(slug);
 
   // 2. Fallback to known registry
   if (!config) {
-    config = KNOWN_COURSE_VISITORS[slug];
+    config = known;
   }
 
   // If this course has no visitor counter configured in repo or registry, do not guess

@@ -20,9 +20,9 @@ tools/              # maintenance scripts
 ## Courses
 
 The 89 courses are partitioned across four explicit development statuses:
-- **Published (6)** — Fully interactive and deployed.
-- **Nearly Complete (8)** — Core learning curriculum built and in final review.
-- **In Development (30)** — Active authoring and engineering.
+- **Published (8)** — Fully interactive and deployed.
+- **Nearly Complete (7)** — Core learning curriculum built and in final review.
+- **In Development (29)** — Active authoring and engineering.
 - **Planned (45)** — Architected and scheduled in the curriculum roadmap.
 
 The courses are grouped into nine foundational disciplines:

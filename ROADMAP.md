@@ -20,16 +20,16 @@ The curriculum is partitioned into nine foundational disciplines:
 
 | # | Discipline | Scope & Focus | Published | Nearly Complete | In Development | Planned | Total |
 |---|------------|---------------|:---------:|:---------------:|:--------------:|:-------:|:-----:|
-| 1 | **Programming Languages** | Core computational paradigms, memory models, and syntax | 1 | 2 | 2 | 4 | 9 |
-| 2 | **Shell, Systems & Tooling** | Low-level machine control, OS, networking & security | 1 | 3 | 2 | 1 | 7 |
+| 1 | **Programming Languages** | Core computational paradigms, memory models, and syntax | 2 | 1 | 2 | 4 | 9 |
+| 2 | **Shell, Systems & Tooling** | Low-level machine control, OS, networking & security | 2 | 2 | 2 | 1 | 7 |
 | 3 | **Architecture & Methodology** | Software design, testing, technical docs, DDD, SDD, BPMN, AI PM & research methods | 0 | 0 | 1 | 10 | 11 |
-| 4 | **Cloud, Platforms & Ops** | Scalable infrastructure, platforms, observability, Kubernetes & data cloud | 0 | 0 | 6 | 7 | 13 |
-| 5 | **Data & Analytics** | Relational, document, modeling, governance, DuckDB & big data | 0 | 0 | 5 | 7 | 12 |
-| 6 | **MLOps & Pipelines** | Model lifecycle, data versioning, DataOps, LLMOps, MLSecOps & stream processing | 2 | 0 | 3 | 4 | 9 |
+| 4 | **Cloud, Platforms & Ops** | Scalable infrastructure, platforms, observability, Kubernetes & data cloud | 1 | 0 | 5 | 7 | 13 |
+| 5 | **Data & Analytics** | Relational, document, modeling, governance, DuckDB & big data | 1 | 0 | 4 | 7 | 12 |
+| 6 | **MLOps & Pipelines** | Model lifecycle, data versioning, DataOps, LLMOps, MLSecOps & stream processing | 2 | 1 | 3 | 3 | 9 |
 | 7 | **Machine Learning & AI** | Mathematical foundations, algorithms, deep learning, LLMs, RAG, agents & optimization | 0 | 2 | 7 | 7 | 16 |
-| 8 | **Web & Applications** | Data presentation, web applications, DOM architecture, APIs & extraction | 0 | 0 | 6 | 1 | 7 |
+| 8 | **Web & Applications** | Data presentation, web applications, DOM architecture, APIs & extraction | 0 | 1 | 5 | 1 | 7 |
 | 9 | **IoT, Hardware & Edge** | Physical computing, edge analytics, industrial automation, protocols & TinyML | 0 | 0 | 0 | 5 | 5 |
-| **Sum** | | | **4** | **7** | **32** | **46** | **89** |
+| **Sum** | | | **8** | **7** | **29** | **45** | **89** |
 
 ---
 
@@ -75,7 +75,7 @@ The curriculum is partitioned into nine foundational disciplines:
 - `learn-databricks` — Databricks: Unified analytics engine, Lakehouse architecture, managed Spark. *(Planned)*
 - `learn-snowflake` — Snowflake: Cloud data warehouse, zero-copy cloning, time travel, compute separation. *(In Development)*
 - `learn-grafana` — Grafana: Observability dashboards, metrics visualization, alerting rules. *(In Development)*
-- `learn-pkgm` — Package Management: pip, conda, uv dependency resolution, reproducible virtual environments. *(In Development)*
+- `learn-pkgm` — Package Management: pip, conda, uv dependency resolution, reproducible virtual environments. *(Published)*
 - `learn-kibana` — Kibana: Elastic Stack visualization, log discovery, telemetry monitoring. *(Planned)*
 - `learn-logstash` — Logstash: Real-time event extraction, grok parsing pipelines, index ingestion. *(Planned)*
 - `learn-splunk` — Splunk: Enterprise SIEM, machine log analytics, SPL query mastery. *(Planned)*

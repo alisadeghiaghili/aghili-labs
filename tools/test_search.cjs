@@ -118,3 +118,14 @@ test("search respects category/status filters, empty results, and clearing", () 
   assert.equal(catalog.search(" \u200c ").length, 89);
   assert.equal(catalog.elements["course-empty"].hidden, true);
 });
+
+test("learn-pkgm is published, has visitor badge config, and matches pakage/package/پکیج", () => {
+  const catalog = loadCatalog();
+  const pkgm = catalog.run('CATEGORIES.platforms.courses.find((c) => c.slug === "learn-pkgm")');
+  assert.equal(pkgm.status, "published");
+  const card = catalog.run('createCourseCard(CATEGORIES.platforms.courses.find((c) => c.slug === "learn-pkgm"))');
+  assert.ok(card.innerHTML.includes('data-course-visitors="learn-pkgm"'));
+  for (const query of ["pakage", "package", "پکیج", "پكيج"]) {
+    assert.ok(catalog.search(query).includes("learn-pkgm"), `expected learn-pkgm for query: ${query}`);
+  }
+});

@@ -39,6 +39,7 @@ jobs:
           const KEYS = [
             "learn-sql-unique-visitors",
             "learn-python-unique-visitors",
+            "learn-pkgm-unique-visitors",
           ];
 
           let prev = {};
