@@ -30,7 +30,7 @@ const CATEGORIES = {
         desc: "از اتوماسیون ساده تا هوش مصنوعی، همه‌چیز از پایتون شروع می‌شود. مدل حافظه، ساختارهای داده و حل چالش‌های الگوریتمی قدم‌به‌قدم.",
         logo: "python",
         status: "published",
-        contentLanguages: ["en"],
+        contentLanguages: ["fa", "en", "de"],
       },
       {
         slug: "learn-r",
