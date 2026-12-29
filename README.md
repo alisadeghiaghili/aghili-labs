@@ -9,9 +9,10 @@ A single entry point that introduces the instructor, explains the mission (educa
 ## Structure
 
 ```
-index.html          # page shell and narrative sections
-styles.css          # design system (Editorial Luxury)
-app.js              # course catalog data, filters, reveal motion
+index.html          # page shell and interactive sections
+styles.css          # design system (Persian Cobalt & Mineral Stone, light/dark)
+app.js              # course catalog data, sandbox preview, i18n, filters, telemetry
+DESIGN.md           # visual tokens, typography, and layout specification
 assets/favicon.svg  # site mark
 assets/logos/*.svg  # per-course brand marks
 tools/              # maintenance scripts

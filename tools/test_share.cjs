@@ -169,8 +169,8 @@ test("manual-copy instructions and buttons follow each UI language", async () =>
 
 test("edited Persian text agrees between initial HTML and translations", () => {
   const page = loadPage();
-  const canonical = (text) => text.replace(/\s*<br\s*\/?>\s*/g, "<br>").replace(/\s+/g, " ").trim();
-  for (const key of ["heroLede", "quoteText", "aboutCard1Body", "aboutCard2Body", "supportShareBody", "supportShareBtn"]) {
+  const canonical = (text) => text.replace(/\s*<br\s*\/?>\s*/g, "<br>").replace(/>\s+</g, "><").replace(/\s+/g, " ").trim();
+  for (const key of ["heroLede", "quoteText", "storyNarrative", "supportShareBody", "supportShareBtn"]) {
     const match = html.match(new RegExp(`<([a-z0-9]+)[^>]*data-i18n(?:-html)?="${key}"[^>]*>([\\s\\S]*?)<\\/\\1>`));
     assert.ok(match, key);
     assert.equal(canonical(match[2]), canonical(page.run(`I18N.fa.${key}`)), key);

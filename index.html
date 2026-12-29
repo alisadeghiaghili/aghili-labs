@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aghili Labs — آموزش برای همه</title>
+    <meta name="theme-color" id="meta-theme-color" content="#F1F2F0" />
+    <title>Aghili Labs — آزمایشگاه تعاملی و رایگان برنامه‌نویسی و داده</title>
     <meta
       name="description"
-      content="مجموعه دوره‌های تعاملی رایگان علی صادقی عقیلی در برنامه‌نویسی، داده، یادگیری ماشین و زیرساخت. آموزش حق همه است."
+      content="دوره‌های تعاملی رایگان و بدون نیاز به نصب علی صادقی عقیلی در برنامه‌نویسی، مهندسی داده، سیستم‌ها و هوش مصنوعی. آموزش حق همه است."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Lalezar&family=Vazirmatn:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261031mark2" />
@@ -19,418 +20,671 @@
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png?v=20261031mark2" />
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261031mark2" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261031mark2" />
-    <link rel="stylesheet" href="styles.css?v=20261031_copy2" />
+    <style>
+      :focus-visible {
+        outline: 2px solid #1652c2;
+        outline-offset: 2px;
+      }
+    </style>
     <script>
-      document.documentElement.classList.add("js");
+      (function () {
+        try {
+          var saved = localStorage.getItem("aghili-labs:theme");
+          var theme =
+            saved === "dark" || saved === "light"
+              ? saved
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#17191D" : "#F1F2F0");
+        } catch (e) {}
+      })();
     </script>
+    <link rel="stylesheet" href="styles.css?v=20261230_cobalt_dark1" />
   </head>
   <body>
-    <div class="grain" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content" data-i18n="skipToContent">رفتن به محتوای اصلی</a>
 
-    <!-- Floating island nav -->
-    <header class="nav-wrap">
-      <nav class="nav-island" aria-label="Main">
-        <a class="nav-brand" href="#top">
-          <img class="nav-mark" src="assets/brand/mark.png?v=20261031mark2" alt="Aghili Labs" width="36" height="36" />
-          <span>Aghili Labs</span>
+    <header class="site-header" id="top">
+      <div class="shell shell-wide header-bar">
+        <a class="brand-link" href="#top" translate="no">
+          <img
+            class="brand-mark"
+            src="assets/brand/mark.png?v=20261031mark2"
+            alt="Aghili Labs"
+            width="36"
+            height="36"
+            fetchpriority="high"
+          />
+          <span class="brand-name">Aghili Labs</span>
         </a>
-        <div class="nav-links" id="nav-links">
-          <a href="#about" data-i18n="navAbout">داستان</a>
-          <a href="#support" data-i18n="navSupport">حمایت</a>
-          <a href="#courses" data-i18n="navCourses">دوره‌ها</a>
-          <button type="button" class="nav-search-btn" id="nav-search-btn" aria-label="جستجوی دوره‌ها" data-i18n-aria="navSearchAria" title="جستجوی دوره‌ها">
-            <svg class="nav-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="M21 21l-4.35-4.35"/>
-            </svg>
-            <span class="nav-search-label" data-i18n="navSearch">جستجو</span>
-          </button>
-          <div class="lang-switch" role="group" aria-label="Language selection">
-            <button class="lang-btn is-active" type="button" data-lang="fa" aria-label="Farsi" data-i18n="langFa">فا</button>
-            <button class="lang-btn" type="button" data-lang="en" aria-label="English">EN</button>
-            <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch">DE</button>
+
+        <nav class="site-nav" id="nav-links" aria-label="ناوبری اصلی" data-i18n-aria="navMainAria">
+          <a class="nav-link" href="#ready" data-i18n="navReady">دوره‌های آماده</a>
+          <a class="nav-link" href="#tracks" data-i18n="navTracks">مسیرها</a>
+          <a class="nav-link" href="#courses" data-i18n="navCourses">کاتالوگ کامل</a>
+          <a class="nav-link" href="#about" data-i18n="navAbout">داستان</a>
+          <a class="nav-link nav-link-support" href="#support" data-i18n="navSupport">حمایت</a>
+
+          <div class="nav-utilities">
+            <button
+              type="button"
+              class="nav-search-btn"
+              id="nav-search-btn"
+              aria-label="جستجوی دوره‌ها"
+              data-i18n-aria="navSearchAria"
+              title="جستجوی دوره‌ها"
+              data-i18n-title="navSearchAria"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <span data-i18n="navSearch">جستجو</span>
+              <kbd class="search-kbd" aria-hidden="true" translate="no">/</kbd>
+            </button>
+
+            <div class="lang-switch" role="group" aria-label="انتخاب زبان" data-i18n-aria="langSwitchAria">
+              <button class="lang-btn is-active" type="button" data-lang="fa" aria-pressed="true" aria-label="فارسی" data-i18n="langFa">فا</button>
+              <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" aria-label="English" translate="no">EN</button>
+              <button class="lang-btn" type="button" data-lang="de" aria-pressed="false" aria-label="Deutsch" translate="no">DE</button>
+            </div>
+
+            <button
+              type="button"
+              class="theme-toggle-btn"
+              id="theme-toggle"
+              aria-pressed="false"
+              aria-label="تغییر به حالت تیره"
+              title="تغییر به حالت تیره"
+            >
+              <svg class="theme-icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+              </svg>
+              <svg class="theme-icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </svg>
+              <span class="theme-toggle-label" id="theme-toggle-label">حالت تیره</span>
+            </button>
           </div>
-          <a class="nav-cta" href="#support">
-            <span data-i18n="navCta">حمایت کنید</span>
-            <span class="nav-cta-icon" aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <button class="nav-burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
-          <span></span><span></span>
+        </nav>
+
+        <button
+          class="nav-burger"
+          id="nav-burger"
+          type="button"
+          aria-label="باز کردن منو"
+          data-i18n-aria="navMenuAria"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span></span>
+          <span></span>
         </button>
-      </nav>
+      </div>
     </header>
 
-    <main id="top">
-      <!-- Hero -->
-      <section class="hero">
-        <div class="hero-ambient" aria-hidden="true"></div>
-        <div class="container hero-grid">
-          <div class="hero-copy reveal">
-            <p class="eyebrow" data-i18n="heroEyebrow">آموزش رایگان · تعاملی · عمیق</p>
-            <h1 data-i18n-html="heroHeading">
-              آموزش حق همه است.<br />
-              نه امتیاز چند نفر.
+    <main id="main-content" tabindex="-1">
+      <section class="hero-band" aria-labelledby="hero-title">
+        <div class="shell shell-wide hero-layout">
+          <div class="hero-content">
+            <h1 class="hero-title" id="hero-title" data-i18n="heroHeading">
+              آزمایشگاه تعاملی و رایگان برنامه‌نویسی، داده و سیستم‌ها
             </h1>
-            <p class="lede" data-i18n-html="heroLede">
-              من <strong>علی صادقی عقیلی</strong> هستم. اینجا تجربه‌هایم در برنامه‌نویسی و داده را در قالب دوره‌های رایگان با شما به اشتراک می‌گذارم.
-              <br /><br />
-              این مجموعه را ابتدا برای تیمم ساختم. سپس، برای ادای دین به مردم کشورم گسترش دادم؛ آدم‌هایی که با وجود همهٔ سختی‌ها، همچنان تلاش می‌کنند.
-              <br /><br />
-              اکنون می‌خواهم این آموزش‌ها فراتر از ایران هم در دسترس باشند، چون باور دارم همه باید فرصت یادگیری باکیفیت داشته باشند؛ فارغ از اینکه کجا زندگی می‌کنند.
+            <p class="hero-lede" data-i18n-html="heroLede">
+              کد بنویسید، کوئری اجرا کنید و مفاهیم مهندسی را مستقیم داخل مرورگر و بدون نصب هیچ ابزاری تمرین کنید. ساخته‌شده توسط <strong>علی صادقی عقیلی</strong>، کاملاً رایگان و متن‌باز، با باور به اینکه آموزش حق همه است.
             </p>
+
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#courses">
-                <span data-i18n="heroBrowse">مرور دوره‌ها</span>
-                <span class="btn-icon" aria-hidden="true">←</span>
-              </a>
-              <a class="btn btn-ghost" href="#support">
-                <span data-i18n="heroSupport">چطور حمایت کنم</span>
-                <span class="btn-icon" aria-hidden="true">←</span>
-              </a>
+              <a class="btn btn-primary" href="#ready" data-i18n="heroStartReady">شروع با دوره‌های آماده</a>
+              <a class="btn btn-secondary" href="#courses" data-i18n="heroBrowseCatalog">مرور کاتالوگ ۸۹ دوره</a>
             </div>
-            <dl class="hero-stats">
-              <div>
-                <dt id="stat-courses">۸۹</dt>
-                <dd data-i18n="heroStatsCourses">دورهٔ تعاملی</dd>
+
+            <dl class="hero-ledger" aria-label="آمار مجموعه" data-i18n-aria="heroMetricsAria">
+              <div class="ledger-item">
+                <dt class="ledger-value is-live" id="stat-ready">۱۵</dt>
+                <dd class="ledger-label" data-i18n="heroMetricReady">دورهٔ آماده و فعال</dd>
               </div>
-              <div>
-                <dt id="stat-categories">۹</dt>
-                <dd data-i18n="heroStatsCategories">دستهٔ آموزشی</dd>
+              <div class="ledger-item">
+                <dt class="ledger-value" id="stat-courses">۸۹</dt>
+                <dd class="ledger-label" data-i18n="heroMetricCourses">دوره در نقشهٔ راه</dd>
               </div>
-              <div>
-                <dt id="stat-visitors">—</dt>
-                <dd data-i18n="heroStatsVisitors">بازدید</dd>
+              <div class="ledger-item">
+                <dt class="ledger-value" id="stat-categories">۹</dt>
+                <dd class="ledger-label" data-i18n="heroMetricCategories">حوزهٔ مهندسی</dd>
               </div>
-              <div>
-                <dt id="stat-free">۱۰۰٪</dt>
-                <dd data-i18n="heroStatsFree">رایگان و متن‌باز</dd>
+              <div class="ledger-item">
+                <dt class="ledger-value" id="stat-visitors">—</dt>
+                <dd class="ledger-label" data-i18n="heroMetricVisitors">بازدید یکتای سایت</dd>
               </div>
             </dl>
           </div>
 
-          <div class="hero-panel reveal" style="--delay: 120ms">
-            <div class="bezel">
-              <div class="bezel-core hero-card">
-                <p class="hero-card-label" data-i18n="quoteCardLabel">چرا این مجموعه وجود دارد</p>
-                <blockquote data-i18n="quoteText">
-                  «خواندن به‌تنهایی کافی نیست. باید دست به کار شوید، اشتباه کنید و دوباره امتحان کنید. این دوره‌ها برای همین ساخته شده‌اند.»
-                </blockquote>
-                <div class="hero-card-foot">
-                  <img class="avatar" src="https://avatars.githubusercontent.com/u/2105007?v=4" alt="" width="44" height="44" loading="lazy" />
-                  <div>
-                    <strong data-i18n="authorName">علی صادقی عقیلی</strong>
-                    <span data-i18n="authorSub">Ali Sadeghi Aghili</span>
-                  </div>
+          <aside class="sandbox-frame" aria-labelledby="sandbox-heading">
+            <div class="sandbox-header">
+              <div class="sandbox-tabs" role="tablist" aria-label="نمونه محیط تمرین" data-i18n-aria="sandboxTabsAria">
+                <button type="button" class="sandbox-tab is-active" id="sandbox-tab-python" role="tab" aria-selected="true" aria-controls="sandbox-panel" data-sandbox="python" translate="no">Python</button>
+                <button type="button" class="sandbox-tab" id="sandbox-tab-sql" role="tab" aria-selected="false" aria-controls="sandbox-panel" data-sandbox="sql" translate="no">SQL</button>
+                <button type="button" class="sandbox-tab" id="sandbox-tab-git" role="tab" aria-selected="false" aria-controls="sandbox-panel" data-sandbox="git" translate="no">Git</button>
+              </div>
+              <span class="sandbox-tag" id="sandbox-heading" data-i18n="sandboxPreviewLabel">پیش‌نمایش تعاملی مرورگر</span>
+            </div>
+
+            <div class="sandbox-panel" id="sandbox-panel" role="tabpanel" aria-labelledby="sandbox-tab-python">
+              <div class="sandbox-task">
+                <p class="sandbox-prompt" id="sandbox-prompt"></p>
+              </div>
+
+              <div class="sandbox-editor-wrap">
+                <div class="sandbox-filebar">
+                  <label class="sandbox-filename" for="sandbox-code" id="sandbox-filename" translate="no">orders_total.py</label>
+                  <button type="button" class="sandbox-reset" id="sandbox-reset" data-i18n="sandboxReset">بازنشانی</button>
                 </div>
+                <textarea
+                  id="sandbox-code"
+                  class="sandbox-code"
+                  dir="ltr"
+                  rows="5"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocapitalize="off"
+                ></textarea>
+              </div>
+
+              <div class="sandbox-controls">
+                <button type="button" class="sandbox-run-btn" id="sandbox-run">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                  </svg>
+                  <span data-i18n="sandboxRun">اجرا در مرورگر</span>
+                </button>
+                <span class="sandbox-shortcut" id="sandbox-hint" data-i18n="sandboxHint">بدون نصب و اجرا در سمت کلاینت</span>
+              </div>
+
+              <div class="sandbox-console" aria-live="polite" aria-atomic="true">
+                <div class="sandbox-console-head">
+                  <span data-i18n="sandboxOutputLabel">خروجی</span>
+                  <span class="sandbox-status" id="sandbox-status"></span>
+                </div>
+                <pre class="sandbox-output" id="sandbox-output" dir="ltr"></pre>
+              </div>
+
+              <div class="sandbox-footer">
+                <a
+                  class="sandbox-launch"
+                  id="sandbox-launch"
+                  href="https://alisadeghiaghili.github.io/learn-python/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span id="sandbox-launch-text">ورود به دورهٔ کامل پایتون (learn-python)</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M7 17L17 7" />
+                    <path d="M9 7h8v8" />
+                  </svg>
+                </a>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
-      <!-- About -->
-      <section class="section about" id="about">
-        <div class="container">
-          <div class="section-head reveal">
-            <h2 data-i18n="aboutHeading">از تجربهٔ صنعت تا آموزش آزاد</h2>
-          </div>
-          <div class="about-grid">
-            <article class="about-card reveal">
-              <h3 data-i18n="aboutCard1Title">سابقه</h3>
-              <p data-i18n-html="aboutCard1Body">
-                دکترای مهندسی صنایع با گرایش اتوماسیون دارم. فعالیت حرفه‌ای‌ام در حوزهٔ داده را از سال ۱۳۹۱ شروع کردم و امروز در زمینهٔ برنامه‌نویسی، مهندسی داده، علم داده و حوزه‌های مرتبط با انقلاب صنعتی چهارم کار می‌کنم؛ از ساخت ETL و پایپ‌لاین‌های داده تا مدل‌سازی آماری، یادگیری ماشین و سامانه‌های صنعتی.
-                <br /><br />
-                در این مدت، در زمینهٔ هوش مصنوعی و داده به سازمان‌های زیادی در ایران مشاوره داده‌ام و در آموزشگاه‌های تهران، از جمله مرکز آموزش‌های دانشگاه صنعتی شریف، برنامه‌نویسی، داشبوردینگ، مهندسی داده و یادگیری ماشین تدریس می‌کنم. این دوره‌ها را هم بر پایهٔ همین تجربه‌های کاری و آموزشی ساخته‌ام.
-              </p>
-            </article>
-            <article class="about-card reveal" style="--delay: 80ms">
-              <h3 data-i18n="aboutCard2Title">فرصت یادگیری، فارغ از توان مالی</h3>
-              <p data-i18n-html="aboutCard2Body">
-                می‌خواهم کسی به‌خاطر هزینهٔ دوره از یادگیری بازنماند. این مجموعه را با اولویت
-                مردم ایران توسعه می‌دهم، اما مخاطبش هر کسی است که می‌خواهد یاد بگیرد، هر جای
-                دنیا که باشد.
-                <br /><br />
-                هدفم این است که تجربه‌های کاری و آموزشی‌ام را به آموزش‌هایی رایگان، کاربردی و
-                قابل‌فهم تبدیل کنم؛ آموزش‌هایی که به یادگیرنده کمک کنند مسئله حل کند و آموخته‌هایش را به کار بگیرد.
-              </p>
-            </article>
-            <article class="about-card reveal" style="--delay: 160ms">
-              <h3 data-i18n="aboutCard3Title">یادگیری با تمرین و تجربه</h3>
-              <p data-i18n="aboutCard3Body">
-                فقط به خواندن اکتفا نکنید. تمرین‌ها را انجام دهید، نتیجه را بررسی کنید و راه‌های
-                مختلف را امتحان کنید. هدف این است که هم مفهوم را بفهمید و هم بتوانید از آن استفاده کنید.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Support -->
-      <section class="section support" id="support">
-        <div class="container">
-          <div class="support-shell">
-            <div class="section-head reveal">
-              <h2 data-i18n="supportHeading">به ادامهٔ این آموزش‌ها کمک کنید</h2>
-              <p class="section-lede" data-i18n="supportLede">
-                اگر این آموزش‌ها برایتان مفید بوده‌اند، می‌توانید با حمایت مالی، معرفی دوره‌ها به
-                دیگران یا مشارکت در بهبود محتوا و کد به ادامهٔ کار کمک کنید. استفاده از دوره‌ها
-                رایگان است و حمایت کاملاً اختیاری.
+      <section class="section-band ready-band" id="ready" aria-labelledby="ready-heading">
+        <div class="shell shell-wide">
+          <div class="section-head-split">
+            <div class="section-head-copy">
+              <h2 id="ready-heading" data-i18n="readyHeading">همین حالا وارد تمرین شوید</h2>
+              <p class="section-lede" data-i18n="readyLede">
+                دوره‌های منتشرشده و نزدیک به انتشار با محیط اجرای زنده در مرورگر و پشتیبانی کامل از تمرین‌های مرحله‌به‌مرحله در دسترس هستند.
               </p>
             </div>
 
-            <div class="support-grid">
-              <article class="support-card reveal support-card-donate">
-                <div class="support-icon" aria-hidden="true">◆</div>
-                <h3 data-i18n="supportDonateTitle">حمایت مالی</h3>
-                <p data-i18n="supportDonateBody">
-                  اگر این آموزش‌ها برایتان مفید بوده‌اند و امکان حمایت دارید، کمک مالی شما به من
-                  فرصت می‌دهد زمان بیشتری برای ساخت دوره‌های تازه و بهبود دوره‌های موجود بگذارم.
-                  هر مبلغی، حتی کوچک، کمک‌کننده است.
-                </p>
-
-                <!-- Dual Donation Switcher: CoffeeBede & Buy Me a Coffee -->
-                <div class="donate-switcher" role="tablist" aria-label="Donation methods">
-                  <button type="button" class="donate-tab-btn is-active" data-donate-target="domestic" role="tab" aria-selected="true" data-i18n="donateTabDomestic">
-                    ریالی (کافی‌بده)
-                  </button>
-                  <button type="button" class="donate-tab-btn" data-donate-target="international" role="tab" aria-selected="false" data-i18n="donateTabInternational">
-                    ارزی (Buy Me a Coffee)
-                  </button>
-                </div>
-
-                <!-- Domestic Panel (CoffeeBede) -->
-                <div class="donate-panel is-active" id="donate-panel-domestic" role="tabpanel">
-                  <div class="donate-qr-wrap">
-                    <img class="donate-qr-img" src="assets/qr-coffeebede.png?v=20261006" alt="CoffeeBede QR Code" width="110" height="110" loading="lazy" />
-                  </div>
-                  <a class="btn btn-primary btn-block btn-donate-action" href="https://www.coffeebede.com/alisadeghiaghili" target="_blank" rel="noopener noreferrer">
-                    <span data-i18n="donateBtnDomestic">حمایت از طریق کافی‌بده</span>
-                    <span class="btn-icon" aria-hidden="true">↗</span>
-                  </a>
-
-                </div>
-
-                <!-- International Panel (Buy Me a Coffee) -->
-                <div class="donate-panel" id="donate-panel-international" role="tabpanel" hidden>
-                  <div class="donate-qr-wrap">
-                    <img class="donate-qr-img" src="assets/qr-buymeacoffee.png?v=20261006" alt="Buy Me a Coffee QR Code" width="110" height="110" loading="lazy" />
-                  </div>
-                  <a class="btn btn-bmc btn-block btn-donate-action" href="https://buymeacoffee.com/alisadeghil" target="_blank" rel="noopener noreferrer">
-                    <span data-i18n="donateBtnInternational">حمایت از طریق Buy Me a Coffee</span>
-                    <span class="btn-icon" aria-hidden="true">↗</span>
-                  </a>
-
-                </div>
-              </article>
-
-              <article class="support-card reveal" style="--delay: 80ms">
-                <div class="support-icon" aria-hidden="true">◈</div>
-                <h3 data-i18n="supportShareTitle">معرفی به دیگران</h3>
-                <p data-i18n="supportShareBody">
-                  اگر دوره‌ای برایتان مفید بوده، آن را به کسی معرفی کنید که فکر می‌کنید به کارش
-                  می‌آید. فرستادن لینک یک دورهٔ مرتبط، راه ساده‌ای برای کمک به یادگیری دیگران و
-                  دیده‌شدن این مجموعه است.
-                </p>
-                <a class="btn btn-dark btn-block" href="#courses">
-                  <span data-i18n="supportShareBtn">پیدا کردن دوره برای معرفی</span>
-                  <span class="btn-icon" aria-hidden="true">←</span>
-                </a>
-              </article>
-
-              <article class="support-card reveal" style="--delay: 160ms">
-                <div class="support-icon" aria-hidden="true">✦</div>
-                <h3 data-i18n="supportContribTitle">مشارکت در بهبود دوره‌ها</h3>
-                <p data-i18n="supportContribBody">
-                  اگر خطایی در محتوا یا کد دیدید، گزارشش کنید. می‌توانید با اصلاح توضیح‌ها،
-                  پیشنهاد تمرین، ترجمه یا بهبود کد هم مشارکت کنید. برای کمک‌کردن لازم نیست
-                  حتماً برنامه‌نویس باشید.
-                </p>
-                <a class="btn btn-dark btn-block" href="https://github.com/alisadeghiaghili" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="supportContribBtn">مشارکت در گیت‌هاب</span>
-                  <span class="btn-icon" aria-hidden="true">↗</span>
-                </a>
-              </article>
+            <div class="ready-switcher" role="tablist" aria-label="فیلتر دوره‌های فعال" data-i18n-aria="readyTabsAria">
+              <button
+                type="button"
+                class="ready-tab is-active"
+                id="ready-tab-published"
+                role="tab"
+                aria-selected="true"
+                aria-controls="ready-grid"
+                data-ready-tab="published"
+              >
+                <span data-i18n="readyTabPublished">منتشرشده</span>
+                <span class="ready-tab-count" id="ready-count-published">۸</span>
+              </button>
+              <button
+                type="button"
+                class="ready-tab"
+                id="ready-tab-near"
+                role="tab"
+                aria-selected="false"
+                aria-controls="ready-grid"
+                data-ready-tab="near_complete"
+              >
+                <span data-i18n="readyTabNearComplete">تقریباً تمام</span>
+                <span class="ready-tab-count" id="ready-count-near">۷</span>
+              </button>
             </div>
+          </div>
+
+          <div class="ready-grid" id="ready-grid" role="tabpanel" aria-labelledby="ready-tab-published"></div>
+        </div>
+      </section>
+
+      <section class="section-band method-band" id="method" aria-labelledby="method-heading">
+        <div class="shell shell-editorial">
+          <div class="section-head">
+            <h2 id="method-heading" data-i18n="methodHeading">چرا یادگیری در Aghili Labs متفاوت است</h2>
+          </div>
+
+          <div class="method-ledger">
+            <article class="method-col">
+              <h3 data-i18n="method1Title">اجرای واقعی در مرورگر، بدون نصب</h3>
+              <p data-i18n-html="method1Body">
+                هر دوره با موتورهای سمت کلاینت مانند <span class="tech" dir="ltr" translate="no">Pyodide</span>، <span class="tech" dir="ltr" translate="no">WebR</span>، <span class="tech" dir="ltr" translate="no">SQLite Wasm</span> یا فایل‌سیستم شبیه‌سازی‌شده اجرا می‌شود تا بدون درگیری با نصب و تنظیمات، بلافاصله تمرین کنید.
+              </p>
+            </article>
+
+            <article class="method-col">
+              <h3 data-i18n="method2Title">چالش‌های مرحله‌به‌مرحله با بازخورد فوری</h3>
+              <p data-i18n="method2Body">
+                مفاهیم به‌جای توضیح‌های طولانی، از طریق تمرین‌های سطح‌بندی‌شده، بررسی آنی خروجی، خطایابی شفاف و ساخت مدل ذهنی دقیق آموزش داده می‌شوند.
+              </p>
+            </article>
+
+            <article class="method-col">
+              <h3 data-i18n="method3Title">طراحی‌شده برای فارسی، انگلیسی و آلمانی</h3>
+              <p data-i18n="method3Body">
+                تمام دوره‌های منتشرشده به سه زبان در دسترس هستند؛ با چیدمان استاندارد راست‌به‌چپ برای فارسی و ایزوله‌سازی دقیق اصطلاحات و کدهای فنی.
+              </p>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- Courses -->
-      <section class="section courses" id="courses">
-        <div class="container">
-          <div class="section-head reveal">
-            <h2 data-i18n="coursesHeading">با تمرین یاد بگیرید</h2>
-            <p class="section-lede" data-i18n="coursesLede">
-              دوره‌های تعاملی برای یادگیری برنامه‌نویسی و کار با داده؛ مفاهیم را یاد بگیرید،
-              تمرین کنید و در حل مسئله به کار ببرید.
+      <section class="section-band tracks-band" id="tracks" aria-labelledby="tracks-heading">
+        <div class="shell shell-editorial">
+          <div class="section-head">
+            <h2 id="tracks-heading" data-i18n="tracksHeading">مسیرهای پیشنهادی یادگیری</h2>
+            <p class="section-lede" data-i18n="tracksLede">
+              اگر نمی‌دانید از کجا شروع کنید، یکی از مسیرهای زیر را بر اساس هدف شغلی خود انتخاب کنید. دوره‌های منتشرشده همین حالا قابل اجرا هستند.
             </p>
           </div>
 
-          <!-- Course Status & Readiness Dashboard -->
-          <div class="status-summary reveal" id="course-status-summary" role="region" aria-label="وضعیت آمادگی دوره‌ها" data-i18n-aria="statusSummaryAria">
-            <div class="status-summary-head">
-              <div class="status-summary-title-wrap">
-                <span class="status-summary-badge" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
-                  </svg>
-                </span>
-                <div>
-                  <h3 class="status-summary-title" data-i18n="statusSummaryTitle">وضعیت آمادگی و توسعهٔ دوره‌ها</h3>
-                  <p class="status-summary-subtitle" data-i18n="statusSummarySubtitle">
-                    تفکیک دوره‌ها بر اساس میزان دسترسی و پیشرفت تولید؛ برای فیلتر سریع روی هر وضعیت کلیک کنید.
-                  </p>
+          <div class="tracks-grid" id="tracks-grid"></div>
+        </div>
+      </section>
+
+      <section class="section-band catalog-band" id="courses" aria-labelledby="courses-heading">
+        <div class="shell shell-wide">
+          <div class="section-head">
+            <h2 id="courses-heading" data-i18n="coursesHeading">کاتالوگ کامل و نقشهٔ راه دوره‌ها</h2>
+            <p class="section-lede" data-i18n="coursesLede">
+              تمامی ۸۹ دوره در ۹ حوزهٔ تخصصی؛ دوره‌های فعال در ابتدای هر حوزه قرار دارند و دوره‌های برنامه‌ریزی‌شده به‌عنوان نقشهٔ راه عمومی نمایش داده می‌شوند.
+            </p>
+          </div>
+
+          <div
+            class="readiness-panel"
+            id="course-status-summary"
+            role="region"
+            aria-label="وضعیت آمادگی دوره‌ها"
+            data-i18n-aria="statusSummaryAria"
+          >
+            <div class="readiness-top">
+              <div class="readiness-progress-wrap">
+                <div class="status-progress-bar" role="img" aria-label="توزیع وضعیت ۸۹ دوره" data-i18n-aria="statusBarAria" id="status-progress-bar">
+                  <div class="status-seg is-published" id="seg-published" style="width: 9.0%"></div>
+                  <div class="status-seg is-near-complete" id="seg-near-complete" style="width: 7.9%"></div>
+                  <div class="status-seg is-in-development" id="seg-in-development" style="width: 32.6%"></div>
+                  <div class="status-seg is-planned" id="seg-planned" style="width: 50.6%"></div>
+                </div>
+                <div class="status-progress-legend">
+                  <span class="legend-item"><span class="legend-dot is-published" aria-hidden="true"></span><span data-i18n="statusLegendPublished">منتشرشده</span> (<span id="pct-published">۹٪</span>)</span>
+                  <span class="legend-item"><span class="legend-dot is-near-complete" aria-hidden="true"></span><span data-i18n="statusLegendNearComplete">تقریباً تمام</span> (<span id="pct-near-complete">۸٪</span>)</span>
+                  <span class="legend-item"><span class="legend-dot is-in-development" aria-hidden="true"></span><span data-i18n="statusLegendInDev">در حال توسعه</span> (<span id="pct-in-development">۳۳٪</span>)</span>
+                  <span class="legend-item"><span class="legend-dot is-planned" aria-hidden="true"></span><span data-i18n="statusLegendPlanned">برنامه‌ریزی‌شده</span> (<span id="pct-planned">۵۰٪</span>)</span>
                 </div>
               </div>
+
               <div class="status-summary-active-filter" id="status-filter-indicator" hidden>
                 <span class="status-filter-text" id="status-filter-text"></span>
                 <button type="button" class="status-filter-clear" id="status-filter-clear" data-i18n="statusFilterClear">
                   نمایش همه
-                  <span aria-hidden="true">✕</span>
                 </button>
               </div>
             </div>
 
-            <!-- Visual Progress Stack -->
-            <div class="status-progress-wrap">
-              <div class="status-progress-bar" role="progressbar" aria-label="پیشرفت کل دوره‌ها" id="status-progress-bar">
-                <div class="status-seg is-published" id="seg-published" style="width: 9.0%" title="منتشرشده: ۸ دوره"></div>
-                <div class="status-seg is-near-complete" id="seg-near-complete" style="width: 7.9%" title="تقریباً تمام: ۷ دوره"></div>
-                <div class="status-seg is-in-development" id="seg-in-development" style="width: 32.6%" title="در حال توسعه: ۲۹ دوره"></div>
-                <div class="status-seg is-planned" id="seg-planned" style="width: 50.6%" title="برنامه‌ریزی‌شده: ۴۵ دوره"></div>
-              </div>
-              <div class="status-progress-legend" id="status-progress-legend">
-                <span class="legend-item"><span class="legend-dot is-published"></span><span data-i18n="statusLegendPublished">منتشرشده</span> (<span id="pct-published">۹٪</span>)</span>
-                <span class="legend-item"><span class="legend-dot is-near-complete"></span><span data-i18n="statusLegendNearComplete">تقریباً تمام</span> (<span id="pct-near-complete">۸٪</span>)</span>
-                <span class="legend-item"><span class="legend-dot is-in-development"></span><span data-i18n="statusLegendInDev">در حال توسعه</span> (<span id="pct-in-development">۳۳٪</span>)</span>
-                <span class="legend-item"><span class="legend-dot is-planned"></span><span data-i18n="statusLegendPlanned">برنامه‌ریزی‌شده</span> (<span id="pct-planned">۵۰٪</span>)</span>
-              </div>
-            </div>
-
-            <!-- Interactive Metric Cards: 4 Exact Statuses -->
-            <div class="status-cards-grid" role="tablist" aria-label="فیلتر بر اساس وضعیت دوره">
-              <!-- Card 1: Published -->
-              <button type="button" class="status-card is-published" data-status-filter="published" role="tab" aria-selected="false">
-                <div class="status-card-top">
-                  <span class="status-card-pill is-published" data-i18n="statusCardPillPublished">منتشرشده</span>
-                  <span class="status-card-icon" aria-hidden="true">✓</span>
+            <div class="status-filter-row" role="group" aria-label="فیلتر بر اساس وضعیت دوره" data-i18n-aria="statusTabsAria">
+              <button type="button" class="status-filter-btn is-published" data-status-filter="published" aria-pressed="false">
+                <div class="status-filter-head">
+                  <span class="status-dot is-published" aria-hidden="true"></span>
+                  <span class="status-filter-name" data-i18n="statusCardLabelPublished">منتشرشده</span>
+                  <span class="status-filter-count" id="count-published">۸</span>
                 </div>
-                <div class="status-card-count" id="count-published">۸</div>
-                <div class="status-card-label" data-i18n="statusCardLabelPublished">منتشرشده</div>
-                <div class="status-card-sub" data-i18n="statusCardSubPublished">آنلاین و آماده یادگیری</div>
+                <span class="status-filter-sub" data-i18n="statusCardSubPublished">آنلاین و آمادهٔ یادگیری</span>
               </button>
 
-              <!-- Card 2: Nearly Complete -->
-              <button type="button" class="status-card is-near-complete" data-status-filter="near_complete" role="tab" aria-selected="false">
-                <div class="status-card-top">
-                  <span class="status-card-pill is-near-complete" data-i18n="statusCardPillNearComplete">تقریباً تمام</span>
-                  <span class="status-card-icon" aria-hidden="true">◐</span>
+              <button type="button" class="status-filter-btn is-near-complete" data-status-filter="near_complete" aria-pressed="false">
+                <div class="status-filter-head">
+                  <span class="status-dot is-near-complete" aria-hidden="true"></span>
+                  <span class="status-filter-name" data-i18n="statusCardLabelNearComplete">تقریباً تمام</span>
+                  <span class="status-filter-count" id="count-near-complete">۷</span>
                 </div>
-                <div class="status-card-count" id="count-near-complete">۷</div>
-                <div class="status-card-label" data-i18n="statusCardLabelNearComplete">تقریباً تمام</div>
-                <div class="status-card-sub" data-i18n="statusCardSubNearComplete">در مراحل پایانی بازبینی</div>
+                <span class="status-filter-sub" data-i18n="statusCardSubNearComplete">در مراحل پایانی بازبینی</span>
               </button>
 
-              <!-- Card 3: In Development -->
-              <button type="button" class="status-card is-in-development" data-status-filter="in_development" role="tab" aria-selected="false">
-                <div class="status-card-top">
-                  <span class="status-card-pill is-in-development" data-i18n="statusCardPillInDev">در حال توسعه</span>
-                  <span class="status-card-icon" aria-hidden="true">⚡</span>
+              <button type="button" class="status-filter-btn is-in-development" data-status-filter="in_development" aria-pressed="false">
+                <div class="status-filter-head">
+                  <span class="status-dot is-in-development" aria-hidden="true"></span>
+                  <span class="status-filter-name" data-i18n="statusCardLabelInDev">در حال توسعه</span>
+                  <span class="status-filter-count" id="count-in-dev">۲۹</span>
                 </div>
-                <div class="status-card-count" id="count-in-dev">۲۹</div>
-                <div class="status-card-label" data-i18n="statusCardLabelInDev">در حال توسعه</div>
-                <div class="status-card-sub" data-i18n="statusCardSubInDev">محیط سندباکس و چالش‌ها در دست ساخت</div>
+                <span class="status-filter-sub" data-i18n="statusCardSubInDev">سندباکس و چالش‌ها در دست ساخت</span>
               </button>
 
-              <!-- Card 4: Planned -->
-              <button type="button" class="status-card is-planned" data-status-filter="planned" role="tab" aria-selected="false">
-                <div class="status-card-top">
-                  <span class="status-card-pill is-planned" data-i18n="statusCardPillPlanned">برنامه‌ریزی‌شده</span>
-                  <span class="status-card-icon" aria-hidden="true">📋</span>
+              <button type="button" class="status-filter-btn is-planned" data-status-filter="planned" aria-pressed="false">
+                <div class="status-filter-head">
+                  <span class="status-dot is-planned" aria-hidden="true"></span>
+                  <span class="status-filter-name" data-i18n="statusCardLabelPlanned">برنامه‌ریزی‌شده</span>
+                  <span class="status-filter-count" id="count-planned">۴۵</span>
                 </div>
-                <div class="status-card-count" id="count-planned">۴۵</div>
-                <div class="status-card-label" data-i18n="statusCardLabelPlanned">برنامه‌ریزی‌شده</div>
-                <div class="status-card-sub" data-i18n="statusCardSubPlanned">سرفصل‌ها در نوبت پیاده‌سازی</div>
+                <span class="status-filter-sub" data-i18n="statusCardSubPlanned">سرفصل‌ها در نوبت پیاده‌سازی</span>
               </button>
             </div>
           </div>
 
-          <div class="courses-tools reveal">
-            <div class="course-search">
-              <svg class="course-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <path d="M15.8 15.8L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-              <input
-                class="course-search-input"
-                type="search"
-                id="course-search"
-                placeholder="جستجوی دوره‌ها…"
-                aria-label="جستجو در دوره‌ها"
-                autocomplete="off"
-              />
+          <div class="catalog-controls">
+            <div class="search-row">
+              <div class="course-search">
+                <label class="sr-only" for="course-search" data-i18n="searchAria">جستجو در دوره‌ها</label>
+                <svg class="course-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="M15.8 15.8L20 20" />
+                </svg>
+                <input
+                  class="course-search-input"
+                  type="search"
+                  id="course-search"
+                  name="course-search"
+                  placeholder="جستجوی دوره؛ مثلاً پایتون، SQL یا Git"
+                  autocomplete="off"
+                />
+                <button
+                  type="button"
+                  class="course-search-clear"
+                  id="course-search-clear"
+                  aria-label="پاک کردن جستجو"
+                  data-i18n-aria="searchClearAria"
+                  hidden
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <p class="catalog-result-summary" id="catalog-result-summary" aria-live="polite"></p>
             </div>
-            <div class="filter-bar" role="tablist" aria-label="Course categories">
-              <button class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">همه</button>
+
+            <div class="filter-bar" role="tablist" aria-label="دسته‌بندی دوره‌ها" data-i18n-aria="categoryTabsAria">
+              <button class="filter-chip is-active" id="filter-tab-all" data-filter="all" role="tab" aria-selected="true" aria-controls="course-root" type="button">همه</button>
             </div>
           </div>
 
-          <div id="course-root"></div>
+          <div id="course-root" role="tabpanel" aria-labelledby="filter-tab-all"></div>
 
           <div id="course-empty" class="course-empty" hidden aria-live="polite">
-            <p class="course-empty-title" data-i18n="emptyTitle">نتیجه‌ای پیدا نشد</p>
-            <p class="course-empty-hint" data-i18n="emptyHint">عبارت دیگری را امتحان کنید یا دسته‌بندی را تغییر دهید.</p>
+            <p class="course-empty-title" data-i18n="emptyTitle">دوره‌ای مطابق با جستجو یا فیلتر فعلی پیدا نشد</p>
+            <p class="course-empty-hint" data-i18n="emptyHint">عبارت جستجو را تغییر دهید یا فیلتر وضعیت و دسته‌بندی را بازنشانی کنید.</p>
+            <button type="button" class="btn btn-secondary" id="course-empty-reset" data-i18n="emptyResetBtn">بازنشانی همهٔ فیلترها</button>
           </div>
         </div>
       </section>
 
-      <!-- CTA band -->
-      <section class="section cta-band">
-        <div class="container cta-inner reveal">
-          <h2 data-i18n="ctaHeading">آموزش نباید پشت دیوار بماند.</h2>
-          <p data-i18n="ctaLede">
-            اگر همین یک جمله را قبول دارید، کمک کنید این مسیر برای نفر بعدی هم باز بماند.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#support">
-              <span data-i18n="ctaDonate">حمایت مالی</span>
-              <span class="btn-icon" aria-hidden="true">↗</span>
-            </a>
-            <a class="btn btn-ghost-light" href="#courses">
-              <span data-i18n="ctaStart">شروع یادگیری</span>
-              <span class="btn-icon" aria-hidden="true">←</span>
-            </a>
+      <section class="section-band story-band" id="about" aria-labelledby="about-heading">
+        <div class="shell shell-editorial story-layout">
+          <aside class="founder-dossier">
+            <div class="founder-identity">
+              <img
+                class="founder-avatar"
+                id="founder-avatar"
+                src="https://avatars.githubusercontent.com/u/2105007?v=4"
+                alt="علی صادقی عقیلی"
+                data-i18n-alt="authorName"
+                width="72"
+                height="72"
+                loading="lazy"
+                decoding="async"
+              />
+              <div>
+                <h3 class="founder-name" data-i18n="authorName">علی صادقی عقیلی</h3>
+                <p class="founder-sub" data-i18n="authorSub" translate="no">Ali Sadeghi Aghili</p>
+              </div>
+            </div>
+
+            <dl class="credential-list">
+              <div class="credential-row">
+                <dt data-i18n="cred1Label">تحصیلات</dt>
+                <dd data-i18n="cred1Val">دکترای مهندسی صنایع، گرایش اتوماسیون</dd>
+              </div>
+              <div class="credential-row">
+                <dt data-i18n="cred2Label">سابقهٔ تخصصی</dt>
+                <dd data-i18n="cred2Val">فعالیت حرفه‌ای در حوزهٔ داده از ۱۳۹۱ (۲۰۱۲)</dd>
+              </div>
+              <div class="credential-row">
+                <dt data-i18n="cred3Label">صنعت و مشاوره</dt>
+                <dd data-i18n="cred3Val">مشاورهٔ هوش مصنوعی، داده و انقلاب صنعتی چهارم</dd>
+              </div>
+              <div class="credential-row">
+                <dt data-i18n="cred4Label">تدریس</dt>
+                <dd data-i18n="cred4Val">مرکز آموزش‌های دانشگاه صنعتی شریف و مؤسسات تهران</dd>
+              </div>
+            </dl>
+
+            <blockquote class="founder-quote" data-i18n="quoteText">
+              «خواندن به‌تنهایی کافی نیست. باید دست به کار شوید، اشتباه کنید و دوباره امتحان کنید. این دوره‌ها برای همین ساخته شده‌اند.»
+            </blockquote>
+          </aside>
+
+          <div class="story-prose">
+            <h2 id="about-heading" data-i18n="aboutHeading">از تجربهٔ صنعت تا آموزش آزاد</h2>
+            <div class="story-body" data-i18n-html="storyNarrative">
+              <p>فعالیت حرفه‌ای‌ام در حوزهٔ داده را از سال ۱۳۹۱ شروع کردم و امروز در زمینهٔ برنامه‌نویسی، مهندسی داده، علم داده و سامانه‌های مرتبط با انقلاب صنعتی چهارم کار می‌کنم؛ از ساخت پایپ‌لاین‌های <span class="tech" dir="ltr" translate="no">ETL</span> و مدل‌سازی آماری تا یادگیری ماشین و سامانه‌های صنعتی.</p>
+              <p>این مجموعه را ابتدا برای آموزش تیمم ساختم. بعد برای ادای دین به مردم کشورم گسترشش دادم؛ آدم‌هایی که با وجود همهٔ سختی‌ها همچنان برای ساخت آینده تلاش می‌کنند. نمی‌خواهم کسی به‌خاطر هزینهٔ دوره از یادگیری باز بماند.</p>
+              <p>امروز این دوره‌ها با اولویت مردم ایران و در دسترس برای هر یادگیرنده‌ای در سراسر دنیا منتشر می‌شوند تا تجربه‌های واقعی کار و تدریس به ابزارهایی کاربردی برای حل مسئله تبدیل شوند.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band support-band" id="support" aria-labelledby="support-heading">
+        <div class="shell shell-editorial">
+          <div class="support-header">
+            <h2 id="support-heading" data-i18n="supportHeading">به ادامهٔ این آموزش‌ها کمک کنید</h2>
+            <p class="support-lede" data-i18n="supportLede">
+              استفاده از تمامی دوره‌ها رایگان است و حمایت کاملاً اختیاری. اگر این آموزش‌ها برایتان مفید بوده‌اند، از سه راه می‌توانید به گسترش و تداوم مجموعه کمک کنید.
+            </p>
+          </div>
+
+          <div class="support-layout">
+            <article class="support-primary-panel">
+              <div class="support-primary-copy">
+                <h3 data-i18n="supportDonateTitle">حمایت مالی</h3>
+                <p data-i18n="supportDonateBody">
+                  حمایت مالی شما امکان اختصاص زمان بیشتر برای ساخت دوره‌های تازه و ارتقای دوره‌های موجود را فراهم می‌کند. هر مبلغی، حتی کوچک، مؤثر است.
+                </p>
+              </div>
+
+              <div class="donate-switcher" role="tablist" aria-label="روش‌های حمایت مالی" data-i18n-aria="donateTabsAria">
+                <button
+                  type="button"
+                  class="donate-tab-btn is-active"
+                  id="donate-tab-domestic"
+                  data-donate-target="domestic"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="donate-panel-domestic"
+                  data-i18n="donateTabDomestic"
+                >
+                  ریالی (کافی‌بده)
+                </button>
+                <button
+                  type="button"
+                  class="donate-tab-btn"
+                  id="donate-tab-international"
+                  data-donate-target="international"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="donate-panel-international"
+                  data-i18n="donateTabInternational"
+                >
+                  ارزی (Buy Me a Coffee)
+                </button>
+              </div>
+
+              <div class="donate-panel is-active" id="donate-panel-domestic" role="tabpanel" aria-labelledby="donate-tab-domestic">
+                <div class="donate-qr-row">
+                  <div class="donate-qr-wrap">
+                    <img
+                      class="donate-qr-img"
+                      src="assets/qr-coffeebede.png?v=20261006"
+                      alt="کد QR کافی‌بده"
+                      data-i18n-alt="donateQrDomesticAlt"
+                      width="112"
+                      height="112"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="donate-panel-action">
+                    <p class="donate-panel-note" data-i18n="donateNoteDomestic">برای حمایت ریالی از داخل ایران، کد را اسکن کنید یا وارد صفحهٔ کافی‌بده شوید.</p>
+                    <a
+                      class="btn btn-support-primary"
+                      href="https://www.coffeebede.com/alisadeghiaghili"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span data-i18n="donateBtnDomestic">حمایت از طریق کافی‌بده</span>
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M7 17L17 7" />
+                        <path d="M9 7h8v8" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="donate-panel" id="donate-panel-international" role="tabpanel" aria-labelledby="donate-tab-international" hidden>
+                <div class="donate-qr-row">
+                  <div class="donate-qr-wrap">
+                    <img
+                      class="donate-qr-img"
+                      src="assets/qr-buymeacoffee.png?v=20261006"
+                      alt="کد QR سایت Buy Me a Coffee"
+                      data-i18n-alt="donateQrInternationalAlt"
+                      width="112"
+                      height="112"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="donate-panel-action">
+                    <p class="donate-panel-note" data-i18n="donateNoteInternational">برای حمایت ارزی از خارج از ایران، کد را اسکن کنید یا از طریق Buy Me a Coffee اقدام کنید.</p>
+                    <a
+                      class="btn btn-bmc"
+                      href="https://buymeacoffee.com/alisadeghil"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span data-i18n="donateBtnInternational">حمایت از طریق Buy Me a Coffee</span>
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M7 17L17 7" />
+                        <path d="M9 7h8v8" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="support-secondary-stack">
+              <article class="support-secondary-row">
+                <h3 data-i18n="supportShareTitle">معرفی به دیگران</h3>
+                <p data-i18n="supportShareBody">
+                  اگر دوره‌ای برایتان مفید بوده، لینک آن را برای کسی بفرستید که به کارش می‌آید. معرفی مستقیم یک دوره، ساده‌ترین راه برای گسترش یادگیری آزاد است.
+                </p>
+                <a class="support-inline-link" href="#ready" data-i18n="supportShareBtn">انتخاب دوره برای معرفی</a>
+              </article>
+
+              <article class="support-secondary-row">
+                <h3 data-i18n="supportContribTitle">مشارکت در بهبود دوره‌ها</h3>
+                <p data-i18n="supportContribBody">
+                  خطایی در متن یا کد دیدید؟ می‌توانید با گزارش اشکال، بهبود توضیح‌ها، پیشنهاد تمرین، ترجمه یا اصلاح کد در گیت‌هاب مشارکت کنید.
+                </p>
+                <a
+                  class="support-inline-link"
+                  href="https://github.com/alisadeghiaghili"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span data-i18n="supportContribBtn">مشارکت در گیت‌هاب</span>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M7 17L17 7" />
+                    <path d="M9 7h8v8" />
+                  </svg>
+                </a>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-band closing-band" aria-labelledby="closing-heading">
+        <div class="shell shell-editorial closing-inner">
+          <div class="closing-copy">
+            <h2 id="closing-heading" data-i18n="ctaHeading">آموزش نباید پشت دیوار مالی بماند.</h2>
+            <p data-i18n="ctaLede">
+              همین امروز یکی از دوره‌های تعاملی را باز کنید یا به باز ماندن این مسیر برای یادگیرندهٔ بعدی کمک کنید.
+            </p>
+          </div>
+          <div class="closing-actions">
+            <a class="btn btn-primary" href="#ready" data-i18n="ctaStart">شروع یادگیری</a>
+            <a class="btn btn-secondary" href="#support" data-i18n="ctaDonate">حمایت از پروژه</a>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div>
-          <div class="nav-brand footer-brand">
-            <img class="nav-mark" src="assets/brand/mark.png?v=20261031mark2" alt="Aghili Labs" width="36" height="36" />
-            <span>Aghili Labs</span>
-          </div>
-          <p data-i18n="footerText">
-            مجموعه‌ای از دوره‌های تعاملی رایگان، ساخته‌شده توسط علی صادقی عقیلی — برای
-            مردم ایران و هر کسی که می‌خواهد یاد بگیرد.
+    <footer class="site-footer">
+      <div class="shell shell-wide footer-top">
+        <div class="footer-brand-block">
+          <a class="brand-link" href="#top" translate="no">
+            <img class="brand-mark" src="assets/brand/mark.png?v=20261031mark2" alt="Aghili Labs" width="32" height="32" loading="lazy" decoding="async" />
+            <span class="brand-name">Aghili Labs</span>
+          </a>
+          <p class="footer-text" data-i18n="footerText">
+            مجموعهٔ دوره‌های تعاملی رایگان علی صادقی عقیلی، با اولویت مردم ایران و در دسترس برای هر کسی که می‌خواهد یاد بگیرد.
           </p>
         </div>
-        <div class="footer-links">
-          <a href="https://github.com/alisadeghiaghili" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://linktr.ee/aliaghili" target="_blank" rel="noopener noreferrer">Linktree</a>
-          <a href="https://zil.ink/thedatascientist" target="_blank" rel="noopener noreferrer">zil.ink</a>
+
+        <nav class="footer-links" aria-label="پیوندهای بیرونی" data-i18n-aria="footerLinksAria">
+          <a href="https://github.com/alisadeghiaghili" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a>
+          <a href="https://linktr.ee/aliaghili" target="_blank" rel="noopener noreferrer" translate="no">Linktree</a>
+          <a href="https://zil.ink/thedatascientist" target="_blank" rel="noopener noreferrer" translate="no">zil.ink</a>
           <a id="footer-link-coffeebede" href="https://www.coffeebede.com/alisadeghiaghili" target="_blank" rel="noopener noreferrer" data-i18n="footerCoffeeBede">کافی‌بده</a>
           <a id="footer-link-bmc" href="https://buymeacoffee.com/alisadeghil" target="_blank" rel="noopener noreferrer" data-i18n="footerBmc">Buy Me a Coffee</a>
-        </div>
+        </nav>
       </div>
-      <div class="container footer-base">
-        <span data-i18n-html="footerCopy">© <span id="year">2026</span> Ali Sadeghi Aghili · Free education for everyone</span>
+
+      <div class="shell shell-wide footer-bottom">
+        <span dir="ltr">© <span id="year">2026</span> <span translate="no">Ali Sadeghi Aghili</span></span>
+        <span data-i18n="footerMission">آموزش آزاد برای همه</span>
       </div>
     </footer>
 
-    <script src="app.js?v=20261225_published_langs"></script>
+    <script src="app.js?v=20261230_cobalt_dark1"></script>
   </body>
 </html>

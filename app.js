@@ -1,23 +1,8 @@
 /**
- * Aghili Labs — course catalog renderer.
- * Course metadata, category filters, and scroll reveal.
+ * Aghili Labs — interactive catalog, sandbox preview, tracks, i18n, and resilient telemetry.
  */
-
 const BASE = "https://alisadeghiaghili.github.io";
 
-/**
- * @typedef {Object} Course
- * @property {string} slug
- * @property {string} title
- * @property {string} en
- * @property {string} desc
- * @property {string} logo
- * @property {"published" | "near_complete" | "in_development" | "planned"} status
- * @property {string[]} contentLanguages
- * @property {string[]} [keywords]
- */
-
-/** @type {Record<string, { title: string, blurb: string, courses: Course[] }>} */
 const CATEGORIES = {
   languages: {
     title: "زبان‌های برنامه‌نویسی",
@@ -341,7 +326,7 @@ const CATEGORIES = {
       {
         slug: "learn-pkgm",
         title: "مدیریت بسته",
-        en: "pip · conda · uv",
+        en: "pip, conda, uv",
         desc: "تعارض وابستگی‌ها رایج‌ترین علت خرابی محیط توسعه است. مقایسه pip، conda و uv، محیط‌های مجازی و بیلدهای تکرارپذیر.",
         logo: "pkgm",
         status: "published",
@@ -890,54 +875,6 @@ const FILTERS = [
   { id: "iot", label: "اینترنت اشیاء و لبه" },
 ];
 
-/**
- * Escape HTML text content.
- *
- * @param {string} value
- * @returns {string}
- */
-function escapeHtml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-/**
- * Format course title to ensure Latin and symbolic titles (e.g. C++, API) maintain LTR isolation.
- *
- * @param {string} title
- * @returns {string}
- */
-function formatTitle(title) {
-  if (!/[\u0600-\u06FF]/.test(title)) {
-    return `<span dir="ltr">${escapeHtml(title)}</span>`;
-  }
-  return escapeHtml(title);
-}
-
-/**
- * Wrap Latin technical tokens so RTL layout isolates them.
- *
- * @param {string} text
- * @returns {string}
- */
-function formatDesc(text) {
-  return escapeHtml(text).replace(
-    /[A-Za-z][A-Za-z0-9./+-]*/g,
-    (token) => `<span class="tech" dir="ltr">${token}</span>`
-  );
-}
-
-/**
- * Metadata map for course development statuses.
- * @type {Record<"published" | "near_complete" | "in_development" | "planned", { label: string, className: string }>}
- */
-
-/**
- * Localization dictionary supporting Persian (default), English, and German.
- */
 const COURSE_DESC_EN = {
   "learn-python": "From simple automation to machine learning. Memory model, data structures, and algorithmic challenges step-by-step.",
   "learn-r": "Statistical computing, data manipulation in the tidyverse, publication-ready graphics with ggplot2, and simulation.",
@@ -987,10 +924,10 @@ const COURSE_DESC_EN = {
   "learn-mongodb": "Document database modeling. Flexible JSON/BSON schemas, compound indexing, and aggregation pipelines.",
   "learn-elasticsearch": "Sub-second search across billions of documents. Inverted indexes, BM25 scoring, fuzzy matching, and text analyzers.",
   "learn-data-storytelling": "Transforming numbers into persuasive narratives. Gestalt design principles, reducing visual cognitive load, and executive reporting.",
-  "learn-data-modeling": "Designing robust data schemas. ER diagrams, normalization, Kimball dimensional modeling, star schemas, and OLTP vs OLAP.",
+  "learn-data-modeling": "Designing reliable data schemas. ER diagrams, normalization, Kimball dimensional modeling, star schemas, and OLTP vs OLAP.",
   "learn-data-governance": "Ensuring data quality and compliance. Data contracts, lineage tracking, metadata catalogs, PII privacy, and auditing.",
   "learn-dashboard-kpi": "Designing actionable executive dashboards. Leading vs lagging indicators, information hierarchy, and cognitive ergonomics.",
-  "learn-duckdb": "Blazing-fast in-process analytical SQL. Columnar vectorized execution, zero-copy Parquet reading, and serverless analytics.",
+  "learn-duckdb": "Fast in-process analytical SQL. Columnar vectorized execution, zero-copy Parquet reading, and serverless analytics.",
   "learn-dvc": "Version control for data and machine learning models. Git-like dataset tracking, remote storage caching, and reproducible pipelines.",
   "learn-dbt": "Software engineering best practices applied to SQL transformations. Modular models, DAG lineage, automated testing, and documentation.",
   "learn-airflow": "Authoring and orchestrating complex data workflows. Python DAG definitions, task dependencies, sensor triggers, and failure recovery.",
@@ -1021,7 +958,7 @@ const COURSE_DESC_EN = {
   "learn-flask": "Lightweight Python microframework. HTTP request lifecycles, routing, Jinja templating, and building modular microservices.",
   "learn-streamlit": "Rapid data app development in pure Python. Interactive widgets, data caching, live visualization, and deploying machine learning prototypes.",
   "learn-shiny": "Reactive web applications for R and Python. Reactive graphs, dynamic inputs, statistical dashboards, and interactive visual analytics.",
-  "learn-api": "Designing robust web APIs. RESTful principles, Pydantic data validation, automated OpenAPI documentation, and async FastAPI services.",
+  "learn-api": "Designing reliable web APIs. RESTful principles, Pydantic data validation, automated OpenAPI documentation, and async FastAPI services.",
   "learn-scraping": "Web data extraction and harvesting. HTTP requests, HTML parsing with BeautifulSoup, browser automation with Selenium, and resilient scrapers.",
   "learn-arduino": "Embedded programming and physical computing. Microcontroller I/O, analog/digital sensors, actuator control, and I2C/SPI communication.",
   "learn-raspberrypi": "Single-board computing for Industry 4.0. Linux on ARM, GPIO programming, edge telemetry, industrial sensor gateways, and cloud sync.",
@@ -1077,12 +1014,12 @@ const COURSE_DESC_DE = {
   "learn-spark": "Verteilte Datenverarbeitung im großen Maßstab. Spark DataFrames, Catalyst-Optimierer, Partitionierung und In-Memory-Berechnungen.",
   "learn-hadoop": "Grundlagen verteilter Datenspeicherung und -verarbeitung. HDFS-Architektur, MapReduce-Paradigmen und YARN-Ressourcenverwaltung.",
   "learn-mongodb": "Dokumentenorientierte Datenbanken. Flexible JSON/BSON-Schemas, zusammengesetzte Indizes und Aggregation Pipelines.",
-  "learn-elasticsearch": "Blitzschnelle Volltextsuche in Milliarden Dokumenten. Invertierte Indizes, BM25-Relevanz, unscharfe Suche und Textanalyse.",
+  "learn-elasticsearch": "Volltextsuche im Millisekundenbereich in Milliarden Dokumenten. Invertierte Indizes, BM25-Relevanz, unscharfe Suche und Textanalyse.",
   "learn-data-storytelling": "Daten in überzeugende Berichte verwandeln. Gestaltgesetze der visuellen Wahrnehmung und datengestützte Entscheidungsfindung.",
   "learn-data-modeling": "Solide Datenschemata entwerfen. ER-Diagramme, Normalisierung, Kimball-Dimensionierung, Sternschemata und OLTP vs OLAP.",
   "learn-data-governance": "Datenqualität und Compliance sicherstellen. Datenverträge, Lineage-Tracking, Metadatenkataloge und Datenschutz.",
   "learn-dashboard-kpi": "Effektive Management-Dashboards gestalten. Früh- und Spätindikatoren, Informationshierarchie und Benutzeroberflächen.",
-  "learn-duckdb": "Ultraschnelles In-Process Analytical SQL. Spaltenbasierte vektorisierte Ausführung, Parquet-Direktabfragen und Ad-hoc-Analytik.",
+  "learn-duckdb": "Schnelles In-Process Analytical SQL. Spaltenbasierte vektorisierte Ausführung, Parquet-Direktabfragen und Ad-hoc-Analytik.",
   "learn-dvc": "Versionskontrolle für Daten und Machine-Learning-Modelle. Datensatz-Tracking, Remote-Storage-Caching und reproduzierbare Pipelines.",
   "learn-dbt": "Software-Engineering-Best-Practices für SQL. Modulare Transformationsmodelle, DAG-Abhängigkeiten, automatisierte Tests und Dokumentation.",
   "learn-airflow": "Orchestrierung komplexer Daten-Workflows. Python-DAG-Definitionen, Aufgabenabhängigkeiten, Sensoren und Fehlerbehandlung.",
@@ -1113,7 +1050,7 @@ const COURSE_DESC_DE = {
   "learn-flask": "Leichtgewichtiges Python-Mikroframework. HTTP-Lebenszyklus, Routing, Jinja-Templates und Entwicklung modularer APIs.",
   "learn-streamlit": "Schnelle Erstellung von Daten-Webapps mit reinem Python. Interaktive Widgets, Daten-Caching, Live-Visualisierung und ML-Dashboards.",
   "learn-shiny": "Reaktive Webanwendungen für R und Python. Reaktive Graphen, dynamische Benutzeroberflächen und statistische Echtzeit-Dashboards.",
-  "learn-api": "Design robuster Web-APIs. RESTful-Prinzipien, Pydantic-Validierung, automatisierte OpenAPI-Dokumentation und FastAPI.",
+  "learn-api": "Entwurf zuverlässiger Web-APIs. RESTful-Prinzipien, Pydantic-Validierung, automatisierte OpenAPI-Dokumentation und FastAPI.",
   "learn-scraping": "Strukturierte Datenextraktion aus dem Web. HTTP-Anfragen, HTML-Parsing mit BeautifulSoup, Browserautomatisierung mit Selenium und Crawler.",
   "learn-arduino": "Mikrocontroller-Programmierung und Physical Computing. E/A-Pins, analoge und digitale Sensoren, Motorsteuerung und I2C/SPI-Protokolle.",
   "learn-raspberrypi": "Single-Board-Computer für Industrie 4.0. Embedded Linux, GPIO-Programmierung, Edge-Telemetrie und Anbindung an Cloud-Dienste.",
@@ -1122,432 +1059,6 @@ const COURSE_DESC_DE = {
   "learn-tinyml": "Machine Learning auf ressourcenbeschränkten Mikrocontrollern. Quantisierung, Gewichtsreduktion, TensorFlow Lite for Microcontrollers und Sensor-KI."
 };
 
-const I18N = {
-  fa: {
-    dir: "rtl",
-    brandTitle: "Aghili Labs — آموزش برای همه",
-    brandDesc: "مجموعه‌ای از دوره‌های تعاملی رایگان علی صادقی عقیلی در برنامه‌نویسی، داده، یادگیری ماشین و زیرساخت. آموزش حق همه است.",
-    navAbout: "داستان",
-    navSupport: "حمایت",
-    navCourses: "دوره‌ها",
-    navSearch: "جستجو",
-    navSearchAria: "جستجوی دوره‌ها",
-    navCta: "حمایت کنید",
-    heroEyebrow: "آموزش رایگان · تعاملی · عمیق",
-    heroHeading: "آموزش حق همه است.<br />نه امتیاز چند نفر.",
-    heroLede: "من <strong>علی صادقی عقیلی</strong> هستم. اینجا تجربه‌هایم در برنامه‌نویسی و داده را در قالب دوره‌های رایگان با شما به اشتراک می‌گذارم.<br /><br />این مجموعه را ابتدا برای تیمم ساختم. سپس، برای ادای دین به مردم کشورم گسترش دادم؛ آدم‌هایی که با وجود همهٔ سختی‌ها، همچنان تلاش می‌کنند.<br /><br />اکنون می‌خواهم این آموزش‌ها فراتر از ایران هم در دسترس باشند، چون باور دارم همه باید فرصت یادگیری باکیفیت داشته باشند؛ فارغ از اینکه کجا زندگی می‌کنند.",
-    heroBrowse: "مرور دوره‌ها",
-    heroSupport: "چطور حمایت کنم",
-    heroStatsCourses: "دورهٔ تعاملی",
-    heroStatsCategories: "دستهٔ آموزشی",
-    heroStatsVisitors: "بازدید",
-    heroStatsFree: "رایگان و متن‌باز",
-    quoteCardLabel: "چرا این مجموعه وجود دارد",
-    quoteText: "«خواندن به‌تنهایی کافی نیست. باید دست به کار شوید، اشتباه کنید و دوباره امتحان کنید. این دوره‌ها برای همین ساخته شده‌اند.»",
-    aboutHeading: "از تجربهٔ صنعت تا آموزش آزاد",
-    aboutCard1Title: "سابقه",
-    aboutCard1Body: "دکترای مهندسی صنایع با گرایش اتوماسیون دارم. فعالیت حرفه‌ای‌ام در حوزهٔ داده را از سال ۱۳۹۱ شروع کردم و امروز در زمینهٔ برنامه‌نویسی، مهندسی داده، علم داده و حوزه‌های مرتبط با انقلاب صنعتی چهارم کار می‌کنم؛ از ساخت ETL و پایپ‌لاین‌های داده تا مدل‌سازی آماری، یادگیری ماشین و سامانه‌های صنعتی.<br /><br />در این مدت، در زمینهٔ هوش مصنوعی و داده به سازمان‌های زیادی در ایران مشاوره داده‌ام و در آموزشگاه‌های تهران، از جمله مرکز آموزش‌های دانشگاه صنعتی شریف، برنامه‌نویسی، داشبوردینگ، مهندسی داده و یادگیری ماشین تدریس می‌کنم. این دوره‌ها را هم بر پایهٔ همین تجربه‌های کاری و آموزشی ساخته‌ام.",
-    aboutCard2Title: "فرصت یادگیری، فارغ از توان مالی",
-    aboutCard2Body: "می‌خواهم کسی به‌خاطر هزینهٔ دوره از یادگیری بازنماند. این مجموعه را با اولویت مردم ایران توسعه می‌دهم، اما مخاطبش هر کسی است که می‌خواهد یاد بگیرد، هر جای دنیا که باشد.<br /><br />هدفم این است که تجربه‌های کاری و آموزشی‌ام را به آموزش‌هایی رایگان، کاربردی و قابل‌فهم تبدیل کنم؛ آموزش‌هایی که به یادگیرنده کمک کنند مسئله حل کند و آموخته‌هایش را به کار بگیرد.",
-    aboutCard3Title: "یادگیری با تمرین و تجربه",
-    aboutCard3Body: "فقط به خواندن اکتفا نکنید. تمرین‌ها را انجام دهید، نتیجه را بررسی کنید و راه‌های مختلف را امتحان کنید. هدف این است که هم مفهوم را بفهمید و هم بتوانید از آن استفاده کنید.",
-    supportHeading: "به ادامهٔ این آموزش‌ها کمک کنید",
-    supportLede: "اگر این آموزش‌ها برایتان مفید بوده‌اند، می‌توانید با حمایت مالی، معرفی دوره‌ها به دیگران یا مشارکت در بهبود محتوا و کد به ادامهٔ کار کمک کنید. استفاده از دوره‌ها رایگان است و حمایت کاملاً اختیاری.",
-    supportDonateTitle: "حمایت مالی",
-    supportDonateBody: "اگر این آموزش‌ها برایتان مفید بوده‌اند و امکان حمایت دارید، کمک مالی شما به من فرصت می‌دهد زمان بیشتری برای ساخت دوره‌های تازه و بهبود دوره‌های موجود بگذارم. هر مبلغی، حتی کوچک، کمک‌کننده است.",
-    supportDonateBtn: "حمایت مالی",
-    supportShareTitle: "معرفی به دیگران",
-    supportShareBody: "اگر دوره‌ای برایتان مفید بوده، آن را به کسی معرفی کنید که فکر می‌کنید به کارش می‌آید. فرستادن لینک یک دورهٔ مرتبط، راه ساده‌ای برای کمک به یادگیری دیگران و دیده‌شدن این مجموعه است.",
-    supportShareBtn: "پیدا کردن دوره برای معرفی",
-    supportContribTitle: "مشارکت در بهبود دوره‌ها",
-    supportContribBody: "اگر خطایی در محتوا یا کد دیدید، گزارشش کنید. می‌توانید با اصلاح توضیح‌ها، پیشنهاد تمرین، ترجمه یا بهبود کد هم مشارکت کنید. برای کمک‌کردن لازم نیست حتماً برنامه‌نویس باشید.",
-    supportContribBtn: "مشارکت در گیت‌هاب",
-    langFa: "فا",
-    authorName: "علی صادقی عقیلی",
-    authorSub: "Ali Sadeghi Aghili",
-    donateTabDomestic: "ریالی (کافی‌بده)",
-    donateTabInternational: "ارزی (Buy Me a Coffee)",
-    donateBtnDomestic: "حمایت از طریق کافی‌بده",
-    donateBtnInternational: "حمایت از طریق Buy Me a Coffee",
-    footerCoffeeBede: "کافی‌بده",
-    footerBmc: "Buy Me a Coffee",
-    coursesHeading: "با تمرین یاد بگیرید",
-    coursesLede: "دوره‌های تعاملی برای یادگیری برنامه‌نویسی و کار با داده؛ مفاهیم را یاد بگیرید، تمرین کنید و در حل مسئله به کار ببرید.",
-    searchPlaceholder: "جستجوی دوره‌ها…",
-    searchAria: "جستجو در دوره‌ها",
-    emptyTitle: "نتیجه‌ای پیدا نشد",
-    emptyHint: "عبارت دیگری را امتحان کنید یا دسته‌بندی را تغییر دهید.",
-    ctaHeading: "آموزش نباید پشت دیوار بماند.",
-    ctaLede: "اگر همین یک جمله را قبول دارید، کمک کنید این مسیر برای نفر بعدی هم باز بماند.",
-    ctaDonate: "حمایت مالی",
-    ctaStart: "شروع یادگیری",
-    footerText: "مجموعه‌ای از دوره‌های تعاملی رایگان، ساخته‌شده توسط علی صادقی عقیلی — برای مردم ایران و هر کسی که می‌خواهد یاد بگیرد.",
-    footerCopy: "© <span id=\"year\">2026</span> Ali Sadeghi Aghili · آموزش آزاد برای همه",
-    visitorsTitle: "مجموع کل بازدیدهای سایت (همگام‌شده)",
-    courseVisitorsTooltip: "تعداد بازدیدکنندگان این دوره",
-    shareLabel: "اشتراک‌گذاری",
-    copiedToast: "لینک کپی شد!",
-    copyFailed: "کپی خودکار انجام نشد. لینک زیر را انتخاب و کپی کنید.",
-    courseLinkLabel: "لینک دوره",
-    closeLabel: "بستن",
-    courseUnit: "دوره",
-    courseContentLangNote: "محتوای دوره فعلاً به انگلیسی است",
-    courseContentLangNoteMulti: "محتوای دوره به فارسی، انگلیسی و آلمانی در دسترس است",
-    statusLabels: {
-      published: "منتشرشده",
-      near_complete: "تقریباً تمام",
-      in_development: "در حال توسعه",
-      planned: "برنامه‌ریزی‌شده",
-    },
-    statusSummaryTitle: "وضعیت آمادگی و توسعهٔ دوره‌ها",
-    statusSummarySubtitle: "تفکیک دوره‌ها بر اساس وضعیت؛ برای فیلتر سریع روی هر وضعیت کلیک کنید.",
-    statusSummaryAria: "وضعیت آمادگی دوره‌ها",
-    statusFilterClear: "نمایش همه",
-    statusFilterActiveText: "فیلتر فعال: {label} ({count} دوره)",
-    statusLegendPublished: "منتشرشده",
-    statusLegendNearComplete: "تقریباً تمام",
-    statusLegendInDev: "در حال توسعه",
-    statusLegendPlanned: "برنامه‌ریزی‌شده",
-    statusCardPillPublished: "منتشرشده",
-    statusCardLabelPublished: "منتشرشده",
-    statusCardSubPublished: "آنلاین و آماده یادگیری",
-    statusCardPillNearComplete: "تقریباً تمام",
-    statusCardLabelNearComplete: "تقریباً تمام",
-    statusCardSubNearComplete: "در مراحل پایانی بازبینی",
-    statusCardPillInDev: "در حال توسعه",
-    statusCardLabelInDev: "در حال توسعه",
-    statusCardSubInDev: "محیط سندباکس و چالش‌ها در دست ساخت",
-    statusCardPillPlanned: "برنامه‌ریزی‌شده",
-    statusCardLabelPlanned: "برنامه‌ریزی‌شده",
-    statusCardSubPlanned: "سرفصل‌ها در نوبت پیاده‌سازی",
-    filterLabels: {
-      all: "همه",
-      languages: "زبان‌ها",
-      systems: "شل و سیستم",
-      architecture: "معماری و مهندسی",
-      platforms: "ابر و پلتفرم",
-      data: "داده",
-      mlops: "MLOps",
-      ml: "ML / AI",
-      web: "وب",
-      iot: "اینترنت اشیاء و لبه",
-    },
-    categoryTitles: {
-      languages: "زبان‌های برنامه‌نویسی",
-      systems: "شل، سیستم و ابزار",
-      architecture: "معماری، متدولوژی و مهندسی",
-      platforms: "ابر، پلتفرم و عملیات",
-      data: "داده و تحلیل",
-      mlops: "MLOps و پایپ‌لاین",
-      ml: "یادگیری ماشین و هوش مصنوعی",
-      web: "وب و اپلیکیشن",
-      iot: "اینترنت اشیاء، سخت‌افزار و لبه",
-    },
-    categoryBlurbs: {
-      languages: "پایه‌های محکم برای هر مسیر فنی",
-      systems: "کنترل ماشین از خط فرمان تا شبکه و لینوکس",
-      architecture: "توسعه نرم‌افزار تمیز، طراحی سیستم و فرآیندهای مهندسی",
-      platforms: "از کانتینرها تا ابر، زیرساخت و مانیتورینگ",
-      data: "پایگاه‌های داده، انباره داده و پردازش در مقیاس بزرگ",
-      mlops: "خودکارسازی پایپ‌لاین‌های یادگیری ماشین و استقرار مدل‌ها",
-      ml: "الگوریتم‌ها، یادگیری عمیق، شبکه‌های عصبی و هوش مصنوعی مولد",
-      web: "ساخت رابط‌های کاربری، داشبوردها و استخراج داده از وب",
-      iot: "پیوند دنیای فیزیکی، سنسورها و پردازش داده در لبه",
-    },
-  },
-  en: {
-    dir: "ltr",
-    brandTitle: "Aghili Labs — Free Education for Everyone",
-    brandDesc: "Free interactive course suite by Ali Sadeghi Aghili covering programming, data engineering, machine learning, systems, and cloud. Education is a human right.",
-    navAbout: "Story",
-    navSupport: "Support",
-    navCourses: "Courses",
-    navSearch: "Search",
-    navSearchAria: "Search courses",
-    navCta: "Support Us",
-    heroEyebrow: "Free · Interactive · In-depth Education",
-    heroHeading: "Education is a human right.<br />Not a privilege for a few.",
-    heroLede: "I'm <strong>Ali Sadeghi Aghili</strong>. Here, I share my experience in programming and data through free courses.<br /><br />I originally built this collection for my team. I then expanded it to give back to people in Iran who keep working toward a better future despite the challenges they face.<br /><br />Now I want these courses to reach learners beyond Iran, too. I believe everyone should have access to quality learning, wherever they live.",
-    heroBrowse: "Browse Courses",
-    heroSupport: "How to Support",
-    heroStatsCourses: "Interactive Courses",
-    heroStatsCategories: "Disciplines",
-    heroStatsVisitors: "Visitors",
-    heroStatsFree: "Free & Open Source",
-    quoteCardLabel: "Why This Exists",
-    quoteText: "“Reading alone isn’t enough. You need to put what you learn into practice, make mistakes, and try again. That’s what these courses are for.”",
-    aboutHeading: "From Industry Practice to Open Education",
-    aboutCard1Title: "Background",
-    aboutCard1Body: "I hold a PhD in Industrial Engineering, specializing in automation. I began my professional career in the data field in 2012. Today, my work spans programming, data engineering, data science, and areas related to Industry 4.0—from building resilient ETL pipelines to statistical modeling, ML, and industrial telemetry systems.<br /><br />During this time, I have consulted for numerous organizations and taught programming, dashboarding, and machine learning at prestigious institutions in Tehran, including Sharif University of Technology. These courses distill that exact real-world engineering experience.",
-    aboutCard2Title: "A chance to learn, regardless of what you can afford",
-    aboutCard2Body: "I don't want anyone to be kept from learning by the cost of a course. I build this collection with the people of Iran as my first priority, but it is for anyone who wants to learn, wherever they are in the world.<br /><br />My goal is to turn my work and teaching experience into free, practical and understandable courses that help learners solve problems and apply what they have learned.",
-    aboutCard3Title: "Learning through practice and experience",
-    aboutCard3Body: "Don't just read. Do the exercises, check your results and try different approaches. The goal is to understand the concept and to be able to use it.",
-    supportHeading: "Help keep these courses going",
-    supportLede: "If these courses have been useful to you, you can help by donating, recommending courses to others, or contributing to the content and code. Using the courses is free, and support is entirely optional.",
-    supportDonateTitle: "Financial support",
-    supportDonateBody: "If these courses have helped you and you are able to give, your support lets me spend more time building new courses and improving existing ones. Any amount, even a small one, helps.",
-    supportDonateBtn: "Support Financially",
-    supportShareTitle: "Recommend to others",
-    supportShareBody: "If a course helped you, recommend it to someone who could use it. Sending the link to a relevant course is a simple way to help others learn and to help this collection get noticed.",
-    supportShareBtn: "Find a course to recommend",
-    supportContribTitle: "Help improve the courses",
-    supportContribBody: "If you spot a mistake in the content or code, report it. You can also contribute by improving explanations, suggesting exercises, translating, or improving code. You don't have to be a programmer to help.",
-    supportContribBtn: "Contribute on GitHub",
-    langFa: "FA",
-    authorName: "Ali Sadeghi Aghili",
-    authorSub: "Founder & Author",
-    donateTabDomestic: "Iran / Rial (CoffeeBede)",
-    donateTabInternational: "International (Buy Me a Coffee)",
-    donateBtnDomestic: "Support via CoffeeBede",
-    donateBtnInternational: "Support via Buy Me a Coffee",
-    footerCoffeeBede: "CoffeeBede",
-    footerBmc: "Buy Me a Coffee",
-    coursesHeading: "Learn by practicing",
-    coursesLede: "Interactive courses for learning programming and working with data. Learn the concepts, practice, and apply them to solve real problems.",
-    searchPlaceholder: "Search courses…",
-    searchAria: "Search courses",
-    emptyTitle: "No courses found",
-    emptyHint: "Try another search term or change category filters.",
-    ctaHeading: "Education should not stay behind paywalls.",
-    ctaLede: "If you agree with this principle, help ensure this learning journey remains open for the next person.",
-    ctaDonate: "Support Financially",
-    ctaStart: "Start Learning",
-    footerText: "A collection of free interactive courses built by Ali Sadeghi Aghili — for the people of Iran and anyone eager to learn.",
-    footerCopy: "© <span id=\"year\">2026</span> Ali Sadeghi Aghili · Free education for everyone",
-    visitorsTitle: "Total unique visits (synchronized)",
-    courseVisitorsTooltip: "Learners & visitors for this course",
-    shareLabel: "Share",
-    copiedToast: "Link copied to clipboard!",
-    copyFailed: "Automatic copying failed. Select and copy the link below.",
-    courseLinkLabel: "Course link",
-    closeLabel: "Close",
-    courseUnit: "courses",
-    courseContentLangNote: "Course content is currently in English",
-    courseContentLangNoteMulti: "Course content is available in English, Persian, and German",
-    statusLabels: {
-      published: "Published",
-      near_complete: "Nearly Complete",
-      in_development: "In Development",
-      planned: "Planned",
-    },
-    statusSummaryTitle: "Course Readiness & Availability",
-    statusSummarySubtitle: "Distribution of courses across developmental stages. Click any status card to filter the catalog.",
-    statusSummaryAria: "Course readiness status and roadmap",
-    statusFilterClear: "Show all",
-    statusFilterActiveText: "Active filter: {label} ({count} courses)",
-    statusLegendPublished: "Published",
-    statusLegendNearComplete: "Nearly Complete",
-    statusLegendInDev: "In Development",
-    statusLegendPlanned: "Planned",
-    statusCardPillPublished: "Published",
-    statusCardLabelPublished: "Published",
-    statusCardSubPublished: "Live interactive sandboxes",
-    statusCardPillNearComplete: "Nearly Complete",
-    statusCardLabelNearComplete: "Nearly Complete",
-    statusCardSubNearComplete: "In final review stages",
-    statusCardPillInDev: "In Development",
-    statusCardLabelInDev: "In Development",
-    statusCardSubInDev: "Sandboxes & challenges being crafted",
-    statusCardPillPlanned: "Planned",
-    statusCardLabelPlanned: "Planned",
-    statusCardSubPlanned: "Curricula queued on roadmap",
-    filterLabels: {
-      all: "All",
-      languages: "Languages",
-      systems: "Systems & Shell",
-      architecture: "Architecture",
-      platforms: "Cloud & Platforms",
-      data: "Data & Analytics",
-      mlops: "MLOps",
-      ml: "ML & AI",
-      web: "Web & Apps",
-      iot: "IoT & Edge",
-    },
-    categoryTitles: {
-      languages: "Programming Languages",
-      systems: "Shell, Systems & Tooling",
-      architecture: "Architecture & Engineering",
-      platforms: "Cloud, Platforms & Ops",
-      data: "Data & Analytics",
-      mlops: "MLOps & Pipelines",
-      ml: "Machine Learning & AI",
-      web: "Web & Applications",
-      iot: "IoT, Hardware & Edge",
-    },
-    categoryBlurbs: {
-      languages: "Solid foundations for every technical path",
-      systems: "Machine control from command-line to networking and Linux",
-      architecture: "Clean code, distributed system design, and software craftsmanship",
-      platforms: "From containers to cloud infrastructure and telemetry",
-      data: "Relational, document, modeling, governance, and big data",
-      mlops: "Model lifecycle, data versioning, and continuous training",
-      ml: "Foundational mathematics, deep learning, LLMs, RAG, and agents",
-      web: "Web interfaces, reactive dashboards, DOM architecture, and APIs",
-      iot: "Physical computing, sensors, industrial automation, and edge ML",
-    },
-  },
-  de: {
-    dir: "ltr",
-    brandTitle: "Aghili Labs — Freie Bildung für alle",
-    brandDesc: "Kostenlose interaktive Lernplattform von Ali Sadeghi Aghili für Programmierung, Data Engineering, Machine Learning, Systeme und Cloud.",
-    navAbout: "Über uns",
-    navSupport: "Unterstützen",
-    navCourses: "Kurse",
-    navSearch: "Suchen",
-    navSearchAria: "Kurse suchen",
-    navCta: "Unterstützen",
-    heroEyebrow: "Kostenlose · Interaktive · Fundierte Bildung",
-    heroHeading: "Bildung gehört allen.<br />Kein Privileg für wenige.",
-    heroLede: "Ich bin <strong>Ali Sadeghi Aghili</strong>. Hier teile ich meine Erfahrungen in der Programmierung und im Umgang mit Daten in kostenlosen Kursen.<br /><br />Diese Sammlung habe ich ursprünglich für mein Team entwickelt. Später habe ich sie erweitert, um den Menschen im Iran etwas zurückzugeben – Menschen, die trotz aller Schwierigkeiten weiter an einer besseren Zukunft arbeiten.<br /><br />Jetzt möchte ich mit diesen Kursen auch Menschen außerhalb des Iran erreichen. Denn ich glaube, dass alle Zugang zu guten Lernangeboten haben sollten – unabhängig davon, wo sie leben.",
-    heroBrowse: "Kurse durchsuchen",
-    heroSupport: "Wie unterstützen",
-    heroStatsCourses: "Interaktive Kurse",
-    heroStatsCategories: "Fachbereiche",
-    heroStatsVisitors: "Besuche",
-    heroStatsFree: "Kostenlos & Open Source",
-    quoteCardLabel: "Warum es diese Plattform gibt",
-    quoteText: "„Lesen allein reicht nicht. Du musst das Gelernte ausprobieren, Fehler machen und es noch einmal versuchen. Genau dafür sind diese Kurse da.“",
-    aboutHeading: "Aus der Industriepraxis zur freien Bildung",
-    aboutCard1Title: "Werdegang",
-    aboutCard1Body: "Ich habe in Industrial Engineering mit Schwerpunkt Automatisierung promoviert. Seit 2012 bin ich beruflich im Datenbereich tätig. Heute arbeite ich in der Programmierung, im Data Engineering, in der Data Science und in Bereichen rund um Industry 4.0 – von ETL-Pipelines bis hin zu statistischer Modellierung, maschinellem Lernen und industrieller Telemetrie.<br /><br />In dieser Zeit habe ich zahlreiche Unternehmen beraten und an führenden Institutionen in Teheran, unter anderem an der Sharif University of Technology, unterrichtet. Diese Kurse destillieren diese fundierte Praxiserfahrung.",
-    aboutCard2Title: "Lernchancen, unabhängig vom Geldbeutel",
-    aboutCard2Body: "Niemand soll wegen der Kosten eines Kurses vom Lernen abgehalten werden. Ich entwickle diese Sammlung vorrangig für die Menschen im Iran, sie steht aber allen offen, die lernen möchten, egal wo auf der Welt.<br /><br />Mein Ziel ist es, meine Berufs- und Lehrerfahrung in kostenlose, praxisnahe und verständliche Kurse zu verwandeln, die Lernenden helfen, Probleme zu lösen und das Gelernte anzuwenden.",
-    aboutCard3Title: "Lernen durch Praxis und Erfahrung",
-    aboutCard3Body: "Lesen allein reicht nicht. Bearbeiten Sie die Übungen, prüfen Sie Ihre Ergebnisse und probieren Sie verschiedene Ansätze aus. Ziel ist, das Konzept zu verstehen und es auch anwenden zu können.",
-    supportHeading: "Helfen Sie, diese Kurse weiterzuführen",
-    supportLede: "Wenn Ihnen diese Kurse genützt haben, können Sie mit einer Spende, einer Empfehlung an andere oder einem Beitrag zu Inhalt und Code helfen. Die Nutzung der Kurse ist kostenlos, jede Unterstützung ist freiwillig.",
-    supportDonateTitle: "Finanzielle Unterstützung",
-    supportDonateBody: "Wenn Ihnen diese Kurse geholfen haben und Sie unterstützen können, gibt mir Ihre Spende die Möglichkeit, mehr Zeit in neue Kurse und die Verbesserung bestehender Kurse zu stecken. Jeder Betrag, auch ein kleiner, hilft.",
-    supportDonateBtn: "Finanziell unterstützen",
-    supportShareTitle: "Weiterempfehlen",
-    supportShareBody: "Wenn Ihnen ein Kurs geholfen hat, empfehlen Sie ihn jemandem, dem er nützen könnte. Den Link zu einem passenden Kurs zu schicken ist eine einfache Art, anderen beim Lernen zu helfen und diese Sammlung bekannter zu machen.",
-    supportShareBtn: "Kurs zum Empfehlen finden",
-    supportContribTitle: "Beim Verbessern der Kurse helfen",
-    supportContribBody: "Wenn Sie einen Fehler in Inhalt oder Code entdecken, melden Sie ihn. Sie können auch helfen, indem Sie Erklärungen verbessern, Übungen vorschlagen, übersetzen oder Code verbessern. Man muss kein Programmierer sein, um zu helfen.",
-    supportContribBtn: "Auf GitHub mitmachen",
-    langFa: "FA",
-    authorName: "Ali Sadeghi Aghili",
-    authorSub: "Gründer & Autor",
-    donateTabDomestic: "Iran / Rial (CoffeeBede)",
-    donateTabInternational: "International (Buy Me a Coffee)",
-    donateBtnDomestic: "Unterstützen über CoffeeBede",
-    donateBtnInternational: "Unterstützen über Buy Me a Coffee",
-    footerCoffeeBede: "CoffeeBede",
-    footerBmc: "Buy Me a Coffee",
-    coursesHeading: "Lernen durch Üben",
-    coursesLede: "Interaktive Kurse zum Programmieren und zum Arbeiten mit Daten. Konzepte verstehen, üben und bei der Lösung von Problemen anwenden.",
-    searchPlaceholder: "Kurse durchsuchen…",
-    searchAria: "Kurse durchsuchen",
-    emptyTitle: "Keine Kurse gefunden",
-    emptyHint: "Versuchen Sie einen anderen Suchbegriff oder wählen Sie eine andere Kategorie.",
-    ctaHeading: "Bildung darf nicht hinter Bezahlschranken stehen.",
-    ctaLede: "Wenn Sie diesem Leitsatz zustimmen, helfen Sie mit, diesen Weg für die nächste Person offen zu halten.",
-    ctaDonate: "Finanziell unterstützen",
-    ctaStart: "Lernen starten",
-    footerText: "Kostenlose interaktive Kurse von Ali Sadeghi Aghili – für die Menschen im Iran und alle Wissbegierigen weltweit.",
-    footerCopy: "© <span id=\"year\">2026</span> Ali Sadeghi Aghili · Freie Bildung für alle",
-    visitorsTitle: "Gesamtzahl der Besuche (synchronisiert)",
-    courseVisitorsTooltip: "Besuchende dieses Kurses",
-    shareLabel: "Teilen",
-    copiedToast: "Link in Zwischenablage kopiert!",
-    copyFailed: "Automatisches Kopieren fehlgeschlagen. Wählen Sie den Link unten aus und kopieren Sie ihn.",
-    courseLinkLabel: "Kurslink",
-    closeLabel: "Schließen",
-    courseUnit: "Kurse",
-    courseContentLangNote: "Der Kursinhalt ist derzeit auf Englisch",
-    courseContentLangNoteMulti: "Der Kursinhalt ist auf Deutsch, Englisch und Persisch verfügbar",
-    statusLabels: {
-      published: "Veröffentlicht",
-      near_complete: "Fast fertig",
-      in_development: "In Entwicklung",
-      planned: "Geplant",
-    },
-    statusSummaryTitle: "Kursverfügbarkeit & Entwicklungsstand",
-    statusSummarySubtitle: "Übersicht aller Kurse nach Entwicklungsphase. Klicken Sie auf einen Status, um das Angebot zu filtern.",
-    statusSummaryAria: "Status der Kursverfügbarkeit",
-    statusFilterClear: "Alle anzeigen",
-    statusFilterActiveText: "Aktiver Filter: {label} ({count} Kurse)",
-    statusLegendPublished: "Veröffentlicht",
-    statusLegendNearComplete: "Fast fertig",
-    statusLegendInDev: "In Entwicklung",
-    statusLegendPlanned: "Geplant",
-    statusCardPillPublished: "Veröffentlicht",
-    statusCardLabelPublished: "Veröffentlicht",
-    statusCardSubPublished: "Online & interaktiv nutzbar",
-    statusCardPillNearComplete: "Fast fertig",
-    statusCardLabelNearComplete: "Fast fertig",
-    statusCardSubNearComplete: "In der finalen Überprüfung",
-    statusCardPillInDev: "In Entwicklung",
-    statusCardLabelInDev: "In Entwicklung",
-    statusCardSubInDev: "Sandboxen & Aufgaben in Arbeit",
-    statusCardPillPlanned: "Geplant",
-    statusCardLabelPlanned: "Geplant",
-    statusCardSubPlanned: "In der Roadmap vorgesehen",
-    filterLabels: {
-      all: "Alle",
-      languages: "Sprachen",
-      systems: "Systeme & Shell",
-      architecture: "Architektur",
-      platforms: "Cloud & Plattformen",
-      data: "Daten & Analytik",
-      mlops: "MLOps",
-      ml: "ML & KI",
-      web: "Web & Apps",
-      iot: "IoT & Edge",
-    },
-    categoryTitles: {
-      languages: "Programmiersprachen",
-      systems: "Shell, Systeme & Tools",
-      architecture: "Architektur & Software-Handwerk",
-      platforms: "Cloud, Plattformen & Ops",
-      data: "Daten & Analytik",
-      mlops: "MLOps & Pipelines",
-      ml: "Machine Learning & KI",
-      web: "Web & Anwendungen",
-      iot: "IoT, Hardware & Edge",
-    },
-    categoryBlurbs: {
-      languages: "Solide Grundlagen für jeden technischen Weg",
-      systems: "Maschinensteuerung von der Kommandozeile bis zu Linux",
-      architecture: "Sauberer Code, verteiltes Systemdesign und Engineering",
-      platforms: "Von Containern bis Cloud-Infrastruktur und Monitoring",
-      data: "Relationale Datenbanken, Data Warehousing und Big Data",
-      mlops: "Modell-Lebenszyklus, Versionierung und kontinuierliches Training",
-      ml: "Mathematische Grundlagen, Deep Learning, LLMs und Agenten",
-      web: "Weboberflächen, reaktive Dashboards, DOM und APIs",
-      iot: "Physical Computing, Sensorik, Automatisierung und Edge-KI",
-    },
-  },
-};
-
-/** @type {"fa" | "en" | "de"} */
-let currentLang = "fa";
-
-const STATUS_META = {
-  published: {
-    label: "منتشرشده",
-    className: "status-published",
-  },
-  near_complete: {
-    label: "تقریباً تمام",
-    className: "status-near-complete",
-  },
-  in_development: {
-    label: "در حال توسعه",
-    className: "status-in-development",
-  },
-  planned: {
-    label: "برنامه‌ریزی‌شده",
-    className: "status-planned",
-  },
-};
-
-/**
- * Known baseline and fallback visitor telemetry configurations for courses.
- * Guaranteed zero-latency initial rendering with offline fallback.
- * @type {Record<string, { countApi?: string, badgeUrl?: string, baseCount?: number }>}
- */
 const KNOWN_COURSE_VISITORS = {
   "learn-python": {
     // Abacus-backed (learn-python's own counter is the source of truth).
@@ -1600,12 +1111,729 @@ const KNOWN_COURSE_VISITORS = {
   },
 };
 
+const READY_ORDER = {
+  published: [
+    "learn-python",
+    "learn-sql",
+    "learn-git",
+    "learn-r",
+    "learn-dbt",
+    "learn-dvc",
+    "learn-pkgm",
+    "learn-cmd",
+  ],
+  near_complete: [
+    "learn-ml",
+    "learn-mlops",
+    "learn-api",
+    "learn-linux",
+    "learn-powershell",
+    "learn-ts",
+    "learn-fp",
+  ],
+};
+
+const STATUS_PRIORITY = {
+  published: 0,
+  near_complete: 1,
+  in_development: 2,
+  planned: 3,
+};
+
+const LEARNING_TRACKS = [
+  {
+    id: "data-engineering",
+    slugs: ["learn-sql", "learn-python", "learn-git", "learn-dbt", "learn-airflow"],
+  },
+  {
+    id: "analytics",
+    slugs: ["learn-r", "learn-sql", "learn-python", "learn-ts", "learn-ml"],
+  },
+  {
+    id: "mlops",
+    slugs: ["learn-pkgm", "learn-git", "learn-dvc", "learn-mlops", "learn-docker"],
+  },
+  {
+    id: "systems",
+    slugs: ["learn-cmd", "learn-powershell", "learn-linux", "learn-git", "learn-api"],
+  },
+];
+
+const SANDBOX_LABS = {
+  python: {
+    slug: "learn-python",
+    filename: "orders_total.py",
+    defaultCode:
+      "orders = [45, 120, 85, 240, 150]\n" +
+      "total = sum(x for x in orders if x >= 100)\n" +
+      "print(total)",
+  },
+  sql: {
+    slug: "learn-sql",
+    filename: "sales_by_region.sql",
+    defaultCode:
+      "SELECT region, SUM(revenue) AS total\n" +
+      "FROM sales\n" +
+      "GROUP BY region\n" +
+      "ORDER BY total DESC;",
+  },
+  git: {
+    slug: "learn-git",
+    filename: "terminal.sh",
+    defaultCode:
+      "git status\n" +
+      "git checkout -b fix-etl\n" +
+      "git add pipeline.py\n" +
+      'git commit -m "Handle null timestamps"',
+  },
+};
+
+const I18N = {
+  fa: {
+    dir: "rtl",
+    brandTitle: "Aghili Labs — آزمایشگاه تعاملی و رایگان برنامه‌نویسی و داده",
+    brandDesc: "دوره‌های تعاملی رایگان و بدون نیاز به نصب علی صادقی عقیلی در برنامه‌نویسی، مهندسی داده، سیستم‌ها و هوش مصنوعی. آموزش حق همه است.",
+    skipToContent: "رفتن به محتوای اصلی",
+    navMainAria: "ناوبری اصلی",
+    navReady: "دوره‌های آماده",
+    navTracks: "مسیرها",
+    navCourses: "کاتالوگ کامل",
+    navAbout: "داستان",
+    navSupport: "حمایت",
+    navSearch: "جستجو",
+    navSearchAria: "جستجوی دوره‌ها",
+    navMenuAria: "باز کردن منو",
+    langSwitchAria: "انتخاب زبان",
+    langFa: "فا",
+    themeToDark: "تغییر به حالت تیره",
+    themeToLight: "تغییر به حالت روشن",
+    themeLabelDark: "حالت تیره",
+    themeLabelLight: "حالت روشن",
+    heroHeading: "آزمایشگاه تعاملی و رایگان برنامه‌نویسی، داده و سیستم‌ها",
+    heroLede: "کد بنویسید، کوئری اجرا کنید و مفاهیم مهندسی را مستقیم داخل مرورگر و بدون نصب هیچ ابزاری تمرین کنید. ساخته‌شده توسط <strong>علی صادقی عقیلی</strong>، کاملاً رایگان و متن‌باز، با باور به اینکه آموزش حق همه است.",
+    heroStartReady: "شروع با دوره‌های آماده",
+    heroBrowseCatalog: "مرور کاتالوگ ۸۹ دوره",
+    heroMetricsAria: "آمار مجموعه",
+    heroMetricReady: "دورهٔ آماده و فعال",
+    heroMetricCourses: "دوره در نقشهٔ راه",
+    heroMetricCategories: "حوزهٔ مهندسی",
+    heroMetricVisitors: "بازدید یکتای سایت",
+    sandboxTabsAria: "نمونه محیط تمرین",
+    sandboxPreviewLabel: "پیش‌نمایش تعاملی مرورگر",
+    sandboxReset: "بازنشانی",
+    sandboxRun: "اجرا در مرورگر",
+    sandboxHint: "بدون نصب و اجرا در سمت کلاینت",
+    sandboxOutputLabel: "خروجی",
+    sandboxPrompts: {
+      python: "چالش نمونه (پایتون): مجموع سفارش‌هایی با مبلغ ۱۰۰ یا بیشتر را حساب و چاپ کنید. می‌توانید عددها یا شرط را ویرایش و دوباره اجرا کنید.",
+      sql: "چالش نمونه (SQL): مجموع فروش هر منطقه را از جدول sales محاسبه و به ترتیب نزولی مرتب کنید.",
+      git: "چالش نمونه (Git): وضعیت مخزن را ببینید، شاخهٔ جدید بسازید و تغییر فایل pipeline.py را کامیت کنید.",
+    },
+    sandboxLaunch: {
+      python: "ورود به دورهٔ کامل پایتون (learn-python)",
+      sql: "ورود به دورهٔ کامل SQL (learn-sql)",
+      git: "ورود به دورهٔ کامل گیت (learn-git)",
+    },
+    sandboxPass: "چالش با موفقیت تأیید شد",
+    sandboxRan: "اجرا شد (خروجی سفارشی)",
+    sandboxErr: "خطا در دستور",
+    readyHeading: "همین حالا وارد تمرین شوید",
+    readyLede: "دوره‌های منتشرشده و نزدیک به انتشار با محیط اجرای زنده در مرورگر و پشتیبانی کامل از تمرین‌های مرحله‌به‌مرحله در دسترس هستند.",
+    readyTabsAria: "فیلتر دوره‌های فعال",
+    readyTabPublished: "منتشرشده",
+    readyTabNearComplete: "تقریباً تمام",
+    openCourseCue: "شروع تمرین",
+    openCourseReviewCue: "ورود به نسخهٔ بازبینی",
+    openCourseDevCue: "مشاهدهٔ نسخهٔ در دست ساخت",
+    langMultiShort: "فارسی، انگلیسی، آلمانی",
+    langEnShort: "محتوای انگلیسی",
+    methodHeading: "چرا یادگیری در Aghili Labs متفاوت است",
+    method1Title: "اجرای واقعی در مرورگر، بدون نصب",
+    method1Body: 'هر دوره با موتورهای سمت کلاینت مانند <span class="tech" dir="ltr" translate="no">Pyodide</span>، <span class="tech" dir="ltr" translate="no">WebR</span>، <span class="tech" dir="ltr" translate="no">SQLite Wasm</span> یا فایل‌سیستم شبیه‌سازی‌شده اجرا می‌شود تا بدون درگیری با نصب و تنظیمات، بلافاصله تمرین کنید.',
+    method2Title: "چالش‌های مرحله‌به‌مرحله با بازخورد فوری",
+    method2Body: "مفاهیم به‌جای توضیح‌های طولانی، از طریق تمرین‌های سطح‌بندی‌شده، بررسی آنی خروجی، خطایابی شفاف و ساخت مدل ذهنی دقیق آموزش داده می‌شوند.",
+    method3Title: "طراحی‌شده برای فارسی، انگلیسی و آلمانی",
+    method3Body: "تمام دوره‌های منتشرشده به سه زبان در دسترس هستند؛ با چیدمان استاندارد راست‌به‌چپ برای فارسی و ایزوله‌سازی دقیق اصطلاحات و کدهای فنی.",
+    tracksHeading: "مسیرهای پیشنهادی یادگیری",
+    tracksLede: "اگر نمی‌دانید از کجا شروع کنید، یکی از مسیرهای زیر را بر اساس هدف شغلی خود انتخاب کنید. دوره‌های منتشرشده همین حالا قابل اجرا هستند.",
+    trackMeta: {
+      "data-engineering": {
+        title: "مسیر مهندسی داده",
+        desc: "از کوئری‌نویسی و پایتون تا کنترل نسخه، مدل‌سازی تحلیلی با dbt و ارکستراسیون.",
+      },
+      analytics: {
+        title: "مسیر تحلیل داده و آمار",
+        desc: "محاسبات آماری با R، تحلیل رابطه‌ای با SQL، سری‌های زمانی و یادگیری ماشین.",
+      },
+      mlops: {
+        title: "مسیر MLOps و پایپ‌لاین تکرارپذیر",
+        desc: "مدیریت محیط و بسته‌ها، نسخه‌بندی کد و دیتاست با DVC و عملیات پایدار مدل.",
+      },
+      systems: {
+        title: "مسیر سیستم، خط فرمان و API",
+        desc: "تسلط بر شل، لینوکس، کنترل نسخه با گیت و طراحی سرویس‌های وب با API.",
+      },
+    },
+    coursesHeading: "کاتالوگ کامل و نقشهٔ راه دوره‌ها",
+    coursesLede: "تمامی ۸۹ دوره در ۹ حوزهٔ تخصصی؛ دوره‌های فعال در ابتدای هر حوزه قرار دارند و دوره‌های برنامه‌ریزی‌شده به‌عنوان نقشهٔ راه عمومی نمایش داده می‌شوند.",
+    statusSummaryAria: "وضعیت آمادگی دوره‌ها",
+    statusBarAria: "توزیع وضعیت ۸۹ دوره",
+    statusTabsAria: "فیلتر بر اساس وضعیت دوره",
+    statusFilterClear: "نمایش همه",
+    statusFilterActiveText: "فیلتر وضعیت: {label} ({count} دوره)",
+    statusLegendPublished: "منتشرشده",
+    statusLegendNearComplete: "تقریباً تمام",
+    statusLegendInDev: "در حال توسعه",
+    statusLegendPlanned: "برنامه‌ریزی‌شده",
+    statusCardLabelPublished: "منتشرشده",
+    statusCardSubPublished: "آنلاین و آمادهٔ یادگیری",
+    statusCardLabelNearComplete: "تقریباً تمام",
+    statusCardSubNearComplete: "در مراحل پایانی بازبینی",
+    statusCardLabelInDev: "در حال توسعه",
+    statusCardSubInDev: "سندباکس و چالش‌ها در دست ساخت",
+    statusCardLabelPlanned: "برنامه‌ریزی‌شده",
+    statusCardSubPlanned: "سرفصل‌ها در نوبت پیاده‌سازی",
+    searchPlaceholder: "جستجوی دوره؛ مثلاً پایتون، SQL یا Git",
+    searchAria: "جستجو در دوره‌ها",
+    searchClearAria: "پاک کردن جستجو",
+    categoryTabsAria: "دسته‌بندی دوره‌ها",
+    resultSummaryAll: "نمایش {shown} از {total} دوره",
+    emptyTitle: "دوره‌ای مطابق با جستجو یا فیلتر فعلی پیدا نشد",
+    emptyHint: "عبارت جستجو را تغییر دهید یا فیلتر وضعیت و دسته‌بندی را بازنشانی کنید.",
+    emptyResetBtn: "بازنشانی همهٔ فیلترها",
+    aboutHeading: "از تجربهٔ صنعت تا آموزش آزاد",
+    authorName: "علی صادقی عقیلی",
+    authorSub: "Ali Sadeghi Aghili",
+    cred1Label: "تحصیلات",
+    cred1Val: "دکترای مهندسی صنایع، گرایش اتوماسیون",
+    cred2Label: "سابقهٔ تخصصی",
+    cred2Val: "فعالیت حرفه‌ای در حوزهٔ داده از ۱۳۹۱ (۲۰۱۲)",
+    cred3Label: "صنعت و مشاوره",
+    cred3Val: "مشاورهٔ هوش مصنوعی، داده و انقلاب صنعتی چهارم",
+    cred4Label: "تدریس",
+    cred4Val: "مرکز آموزش‌های دانشگاه صنعتی شریف و مؤسسات تهران",
+    quoteText: "«خواندن به‌تنهایی کافی نیست. باید دست به کار شوید، اشتباه کنید و دوباره امتحان کنید. این دوره‌ها برای همین ساخته شده‌اند.»",
+    storyNarrative:
+      '<p>فعالیت حرفه‌ای‌ام در حوزهٔ داده را از سال ۱۳۹۱ شروع کردم و امروز در زمینهٔ برنامه‌نویسی، مهندسی داده، علم داده و سامانه‌های مرتبط با انقلاب صنعتی چهارم کار می‌کنم؛ از ساخت پایپ‌لاین‌های <span class="tech" dir="ltr" translate="no">ETL</span> و مدل‌سازی آماری تا یادگیری ماشین و سامانه‌های صنعتی.</p>' +
+      "<p>این مجموعه را ابتدا برای آموزش تیمم ساختم. بعد برای ادای دین به مردم کشورم گسترشش دادم؛ آدم‌هایی که با وجود همهٔ سختی‌ها همچنان برای ساخت آینده تلاش می‌کنند. نمی‌خواهم کسی به‌خاطر هزینهٔ دوره از یادگیری باز بماند.</p>" +
+      "<p>امروز این دوره‌ها با اولویت مردم ایران و در دسترس برای هر یادگیرنده‌ای در سراسر دنیا منتشر می‌شوند تا تجربه‌های واقعی کار و تدریس به ابزارهایی کاربردی برای حل مسئله تبدیل شوند.</p>",
+    supportHeading: "به ادامهٔ این آموزش‌ها کمک کنید",
+    supportLede: "استفاده از تمامی دوره‌ها رایگان است و حمایت کاملاً اختیاری. اگر این آموزش‌ها برایتان مفید بوده‌اند، از سه راه می‌توانید به گسترش و تداوم مجموعه کمک کنید.",
+    supportDonateTitle: "حمایت مالی",
+    supportDonateBody: "حمایت مالی شما امکان اختصاص زمان بیشتر برای ساخت دوره‌های تازه و ارتقای دوره‌های موجود را فراهم می‌کند. هر مبلغی، حتی کوچک، مؤثر است.",
+    donateTabsAria: "روش‌های حمایت مالی",
+    donateTabDomestic: "ریالی (کافی‌بده)",
+    donateTabInternational: "ارزی (Buy Me a Coffee)",
+    donateNoteDomestic: "برای حمایت ریالی از داخل ایران، کد را اسکن کنید یا وارد صفحهٔ کافی‌بده شوید.",
+    donateNoteInternational: "برای حمایت ارزی از خارج از ایران، کد را اسکن کنید یا از طریق Buy Me a Coffee اقدام کنید.",
+    donateBtnDomestic: "حمایت از طریق کافی‌بده",
+    donateBtnInternational: "حمایت از طریق Buy Me a Coffee",
+    donateQrDomesticAlt: "کد QR کافی‌بده",
+    donateQrInternationalAlt: "کد QR سایت Buy Me a Coffee",
+    supportShareTitle: "معرفی به دیگران",
+    supportShareBody: "اگر دوره‌ای برایتان مفید بوده، لینک آن را برای کسی بفرستید که به کارش می‌آید. معرفی مستقیم یک دوره، ساده‌ترین راه برای گسترش یادگیری آزاد است.",
+    supportShareBtn: "انتخاب دوره برای معرفی",
+    supportContribTitle: "مشارکت در بهبود دوره‌ها",
+    supportContribBody: "خطایی در متن یا کد دیدید؟ می‌توانید با گزارش اشکال، بهبود توضیح‌ها، پیشنهاد تمرین، ترجمه یا اصلاح کد در گیت‌هاب مشارکت کنید.",
+    supportContribBtn: "مشارکت در گیت‌هاب",
+    ctaHeading: "آموزش نباید پشت دیوار مالی بماند.",
+    ctaLede: "همین امروز یکی از دوره‌های تعاملی را باز کنید یا به باز ماندن این مسیر برای یادگیرندهٔ بعدی کمک کنید.",
+    ctaStart: "شروع یادگیری",
+    ctaDonate: "حمایت از پروژه",
+    footerText: "مجموعهٔ دوره‌های تعاملی رایگان علی صادقی عقیلی، با اولویت مردم ایران و در دسترس برای هر کسی که می‌خواهد یاد بگیرد.",
+    footerLinksAria: "پیوندهای بیرونی",
+    footerCoffeeBede: "کافی‌بده",
+    footerBmc: "Buy Me a Coffee",
+    footerMission: "آموزش آزاد برای همه",
+    visitorsTitle: "مجموع کل بازدیدهای سایت (همگام‌شده)",
+    courseVisitorsTooltip: "تعداد بازدیدکنندگان این دوره",
+    shareLabel: "اشتراک‌گذاری",
+    copiedToast: "لینک دوره کپی شد",
+    copyFailed: "کپی خودکار انجام نشد. لینک زیر را انتخاب و کپی کنید.",
+    courseLinkLabel: "لینک دوره",
+    closeLabel: "بستن",
+    courseUnit: "دوره",
+    courseContentLangNote: "محتوای دوره فعلاً به انگلیسی است",
+    courseContentLangNoteMulti: "محتوای دوره به فارسی، انگلیسی و آلمانی در دسترس است",
+    plannedNote: "در نقشهٔ راه عمومی (هنوز منتشر نشده)",
+    statusLabels: {
+      published: "منتشرشده",
+      near_complete: "تقریباً تمام",
+      in_development: "در حال توسعه",
+      planned: "برنامه‌ریزی‌شده",
+    },
+    filterLabels: {
+      all: "همه",
+      languages: "زبان‌ها",
+      systems: "شل و سیستم",
+      architecture: "معماری و مهندسی",
+      platforms: "ابر و پلتفرم",
+      data: "داده",
+      mlops: "MLOps",
+      ml: "ML / AI",
+      web: "وب",
+      iot: "اینترنت اشیاء و لبه",
+    },
+    categoryTitles: {
+      languages: "زبان‌های برنامه‌نویسی",
+      systems: "شل، سیستم و ابزار",
+      architecture: "معماری، متدولوژی و مهندسی",
+      platforms: "ابر، پلتفرم و عملیات",
+      data: "داده و تحلیل",
+      mlops: "MLOps و پایپ‌لاین",
+      ml: "یادگیری ماشین و هوش مصنوعی",
+      web: "وب و اپلیکیشن",
+      iot: "اینترنت اشیاء، سخت‌افزار و لبه",
+    },
+    categoryBlurbs: {
+      languages: "پایه‌های محکم برای هر مسیر فنی",
+      systems: "کنترل ماشین از خط فرمان تا شبکه و لینوکس",
+      architecture: "توسعه نرم‌افزار تمیز، طراحی سیستم و فرآیندهای مهندسی",
+      platforms: "از کانتینرها تا ابر، زیرساخت و مانیتورینگ",
+      data: "پایگاه‌های داده، انباره داده و پردازش در مقیاس بزرگ",
+      mlops: "خودکارسازی پایپ‌لاین‌های یادگیری ماشین و استقرار مدل‌ها",
+      ml: "الگوریتم‌ها، یادگیری عمیق، شبکه‌های عصبی و هوش مصنوعی مولد",
+      web: "ساخت رابط‌های کاربری، داشبوردها و استخراج داده از وب",
+      iot: "پیوند دنیای فیزیکی، سنسورها و پردازش داده در لبه",
+    },
+  },
+  en: {
+    dir: "ltr",
+    brandTitle: "Aghili Labs — Free Interactive Engineering Labs",
+    brandDesc: "Free, zero-install interactive courses by Ali Sadeghi Aghili in programming, data engineering, systems, and machine learning. Education is a human right.",
+    skipToContent: "Skip to main content",
+    navMainAria: "Main navigation",
+    navReady: "Ready Courses",
+    navTracks: "Tracks",
+    navCourses: "Full Catalog",
+    navAbout: "Story",
+    navSupport: "Support",
+    navSearch: "Search",
+    navSearchAria: "Search courses",
+    navMenuAria: "Open menu",
+    langSwitchAria: "Language selection",
+    langFa: "FA",
+    themeToDark: "Switch to dark mode",
+    themeToLight: "Switch to light mode",
+    themeLabelDark: "Dark mode",
+    themeLabelLight: "Light mode",
+    heroHeading: "Free interactive labs for programming, data, and systems",
+    heroLede: "Write code, query databases, and test engineering concepts directly in your browser with zero setup. Built by <strong>Ali Sadeghi Aghili</strong>, free and open source, grounded in the belief that education is a human right.",
+    heroStartReady: "Start a ready course",
+    heroBrowseCatalog: "Browse all 89 courses",
+    heroMetricsAria: "Curriculum metrics",
+    heroMetricReady: "Ready and active labs",
+    heroMetricCourses: "Courses on roadmap",
+    heroMetricCategories: "Engineering disciplines",
+    heroMetricVisitors: "Unique site visitors",
+    sandboxTabsAria: "Interactive lab preview switcher",
+    sandboxPreviewLabel: "Interactive browser preview",
+    sandboxReset: "Reset",
+    sandboxRun: "Run in browser",
+    sandboxHint: "Zero install, client-side execution",
+    sandboxOutputLabel: "Output",
+    sandboxPrompts: {
+      python: "Sample challenge (Python): sum all orders with value 100 or higher and print the total. Edit the list or threshold and run again.",
+      sql: "Sample challenge (SQL): compute total revenue per region from the sales table in descending order.",
+      git: "Sample challenge (Git): inspect working status, create a feature branch, and commit pipeline.py.",
+    },
+    sandboxLaunch: {
+      python: "Open full Python course (learn-python)",
+      sql: "Open full SQL course (learn-sql)",
+      git: "Open full Git course (learn-git)",
+    },
+    sandboxPass: "Challenge verified",
+    sandboxRan: "Executed custom input",
+    sandboxErr: "Check syntax",
+    readyHeading: "Ready to practice now",
+    readyLede: "Published and near-complete courses run directly in your browser with progressive challenges and immediate verification feedback.",
+    readyTabsAria: "Filter active courses",
+    readyTabPublished: "Published",
+    readyTabNearComplete: "Nearly Complete",
+    openCourseCue: "Open lab",
+    openCourseReviewCue: "Open review build",
+    openCourseDevCue: "Open preview build",
+    langMultiShort: "EN, FA, DE",
+    langEnShort: "English content",
+    methodHeading: "How every Aghili Labs course works",
+    method1Title: "Real in-browser execution, zero setup",
+    method1Body: 'Courses run client-side through <span class="tech" dir="ltr" translate="no">Pyodide</span>, <span class="tech" dir="ltr" translate="no">WebR</span>, <span class="tech" dir="ltr" translate="no">SQLite Wasm</span>, or virtual filesystems so you start solving problems immediately.',
+    method2Title: "Incremental challenges with immediate checks",
+    method2Body: "Each topic progresses through leveled exercises, clear error diagnostics, and visual mental models instead of passive walls of slides.",
+    method3Title: "Built for Persian, English, and German learners",
+    method3Body: "Every published course ships in three languages, pairing right-to-left Persian engineering prose with isolated left-to-right code and syntax.",
+    tracksHeading: "Recommended learning tracks",
+    tracksLede: "Choose a structured sequence based on your goal. Published steps are ready to open in your browser right away.",
+    trackMeta: {
+      "data-engineering": {
+        title: "Data Engineering Core",
+        desc: "From relational SQL and Python foundations to Git workflows, dbt modeling, and Airflow orchestration.",
+      },
+      analytics: {
+        title: "Analytics and Statistical Computing",
+        desc: "Statistical computing in R, analytical SQL, Python fundamentals, time series forecasting, and machine learning.",
+      },
+      mlops: {
+        title: "MLOps and Reproducible Pipelines",
+        desc: "Reproducible environments with pip/uv, Git and DVC versioning, MLOps lifecycle, and containerization.",
+      },
+      systems: {
+        title: "Systems, Shell, and APIs",
+        desc: "Command-line control across CMD, PowerShell, and Linux paired with Git version control and FastAPI services.",
+      },
+    },
+    coursesHeading: "Full 89-course catalog and public roadmap",
+    coursesLede: "All 89 courses across nine disciplines. Active courses appear first in each discipline; planned curricula remain clearly separated as the public roadmap.",
+    statusSummaryAria: "Course readiness overview",
+    statusBarAria: "Status distribution across 89 courses",
+    statusTabsAria: "Filter catalog by development status",
+    statusFilterClear: "Show all",
+    statusFilterActiveText: "Status filter: {label} ({count} courses)",
+    statusLegendPublished: "Published",
+    statusLegendNearComplete: "Nearly Complete",
+    statusLegendInDev: "In Development",
+    statusLegendPlanned: "Planned",
+    statusCardLabelPublished: "Published",
+    statusCardSubPublished: "Live browser sandboxes",
+    statusCardLabelNearComplete: "Nearly Complete",
+    statusCardSubNearComplete: "In final review",
+    statusCardLabelInDev: "In Development",
+    statusCardSubInDev: "Sandboxes and levels in progress",
+    statusCardLabelPlanned: "Planned",
+    statusCardSubPlanned: "Scheduled on the public roadmap",
+    searchPlaceholder: "Search courses or tools (SQL, Python, C++)…",
+    searchAria: "Search courses",
+    searchClearAria: "Clear search",
+    categoryTabsAria: "Filter catalog by discipline",
+    resultSummaryAll: "Showing {shown} of {total} courses",
+    emptyTitle: "No matching courses in the current view",
+    emptyHint: "Adjust your search terms or reset the status and discipline filters.",
+    emptyResetBtn: "Reset all filters",
+    aboutHeading: "From industry practice to open education",
+    authorName: "Ali Sadeghi Aghili",
+    authorSub: "Founder and Author",
+    cred1Label: "Education",
+    cred1Val: "PhD in Industrial Engineering (Automation)",
+    cred2Label: "Experience",
+    cred2Val: "Data practitioner since 2012",
+    cred3Label: "Consulting",
+    cred3Val: "AI, data systems, and Industry 4.0 advisor",
+    cred4Label: "Teaching",
+    cred4Val: "Sharif University of Technology Training Center and Tehran institutes",
+    quoteText: "“Reading alone is not enough. You need to put what you learn into practice, make mistakes, and try again. That is what these courses are for.”",
+    storyNarrative:
+      "<p>I began working professionally in data in 2012. Today my work spans programming, data engineering, data science, and Industry 4.0 systems, from ETL pipelines and statistical modeling to machine learning and industrial telemetry.</p>" +
+      "<p>I first created these interactive labs for my own engineering team. I then expanded them to give back to learners in Iran who continue working toward a better future despite everyday constraints. Cost should never stop someone from learning.</p>" +
+      "<p>Today the collection prioritizes learners in Iran while welcoming anyone worldwide, turning real industry and classroom experience into practical, open courses.</p>",
+    supportHeading: "Help keep these courses open and growing",
+    supportLede: "Every course is free to use and support is completely optional. If these labs helped your work or studies, you can help sustain the project in three ways.",
+    supportDonateTitle: "Financial support",
+    supportDonateBody: "Your contribution funds authoring time to build new interactive labs and refine existing courses. Any amount makes a real difference.",
+    donateTabsAria: "Donation methods",
+    donateTabDomestic: "Iran / Rial (CoffeeBede)",
+    donateTabInternational: "International (Buy Me a Coffee)",
+    donateNoteDomestic: "For Rial contributions from Iran, scan the QR code or open CoffeeBede.",
+    donateNoteInternational: "Scan the QR code or support internationally through Buy Me a Coffee.",
+    donateBtnDomestic: "Support via CoffeeBede",
+    donateBtnInternational: "Support via Buy Me a Coffee",
+    donateQrDomesticAlt: "CoffeeBede QR code",
+    donateQrInternationalAlt: "Buy Me a Coffee QR code",
+    supportShareTitle: "Share a course",
+    supportShareBody: "Send the direct link of a relevant lab to a colleague or student who needs it. Sharing a useful course is the simplest way to help others learn.",
+    supportShareBtn: "Pick a ready course to share",
+    supportContribTitle: "Contribute on GitHub",
+    supportContribBody: "Spot an error in an explanation or code block? Report issues, suggest exercises, help translate content, or open pull requests on GitHub.",
+    supportContribBtn: "Contribute on GitHub",
+    ctaHeading: "Education should not stay behind paywalls.",
+    ctaLede: "Open a browser lab today, or help keep this path open for the next learner.",
+    ctaStart: "Start learning",
+    ctaDonate: "Support the project",
+    footerText: "Free interactive courses built by Ali Sadeghi Aghili for the people of Iran and anyone who wants to learn.",
+    footerLinksAria: "External links",
+    footerCoffeeBede: "CoffeeBede",
+    footerBmc: "Buy Me a Coffee",
+    footerMission: "Free education for everyone",
+    visitorsTitle: "Total unique visits (synchronized)",
+    courseVisitorsTooltip: "Visitors for this course",
+    shareLabel: "Share",
+    copiedToast: "Course link copied",
+    copyFailed: "Automatic copying failed. Select and copy the link below.",
+    courseLinkLabel: "Course link",
+    closeLabel: "Close",
+    courseUnit: "courses",
+    courseContentLangNote: "Course content is currently in English",
+    courseContentLangNoteMulti: "Available in English, Persian, and German",
+    plannedNote: "On public roadmap (not yet published)",
+    statusLabels: {
+      published: "Published",
+      near_complete: "Nearly Complete",
+      in_development: "In Development",
+      planned: "Planned",
+    },
+    filterLabels: {
+      all: "All",
+      languages: "Languages",
+      systems: "Systems & Shell",
+      architecture: "Architecture",
+      platforms: "Cloud & Platforms",
+      data: "Data & Analytics",
+      mlops: "MLOps",
+      ml: "ML & AI",
+      web: "Web & Apps",
+      iot: "IoT & Edge",
+    },
+    categoryTitles: {
+      languages: "Programming Languages",
+      systems: "Shell, Systems & Tooling",
+      architecture: "Architecture & Engineering",
+      platforms: "Cloud, Platforms & Ops",
+      data: "Data & Analytics",
+      mlops: "MLOps & Pipelines",
+      ml: "Machine Learning & AI",
+      web: "Web & Applications",
+      iot: "IoT, Hardware & Edge",
+    },
+    categoryBlurbs: {
+      languages: "Core paradigms, memory models, and syntax",
+      systems: "Command-line control, Linux, Git, and networking",
+      architecture: "Clean software design, testing, and distributed architecture",
+      platforms: "Containers, cloud infrastructure, packages, and observability",
+      data: "Relational, document, dimensional modeling, and distributed analytics",
+      mlops: "Model lifecycle, data versioning, and automated pipelines",
+      ml: "Foundational mathematics, statistics, deep learning, LLMs, and agents",
+      web: "Web fundamentals, reactive dashboards, and APIs",
+      iot: "Physical computing, industrial telemetry, and edge ML",
+    },
+  },
+  de: {
+    dir: "ltr",
+    brandTitle: "Aghili Labs — Kostenlose interaktive Lernlabore",
+    brandDesc: "Kostenlose interaktive Kurse ohne Installation von Ali Sadeghi Aghili für Programmierung, Data Engineering, Systeme und Machine Learning.",
+    skipToContent: "Zum Hauptinhalt springen",
+    navMainAria: "Hauptnavigation",
+    navReady: "Aktive Kurse",
+    navTracks: "Lernpfade",
+    navCourses: "Gesamtkatalog",
+    navAbout: "Hintergrund",
+    navSupport: "Unterstützen",
+    navSearch: "Suchen",
+    navSearchAria: "Kurse suchen",
+    navMenuAria: "Menü öffnen",
+    langSwitchAria: "Sprachauswahl",
+    langFa: "FA",
+    themeToDark: "Zum dunklen Modus wechseln",
+    themeToLight: "Zum hellen Modus wechseln",
+    themeLabelDark: "Dunkler Modus",
+    themeLabelLight: "Heller Modus",
+    heroHeading: "Kostenlose interaktive Labore für Programmierung, Daten und Systeme",
+    heroLede: "Schreiben Sie Code, führen Sie Abfragen aus und üben Sie Engineering-Konzepte direkt im Browser ohne Installation. Entwickelt von <strong>Ali Sadeghi Aghili</strong>, frei und Open Source, aus Überzeugung, dass Bildung ein Menschenrecht ist.",
+    heroStartReady: "Aktiven Kurs starten",
+    heroBrowseCatalog: "Alle 89 Kurse ansehen",
+    heroMetricsAria: "Kennzahlen des Kursangebots",
+    heroMetricReady: "Aktive Lernlabore",
+    heroMetricCourses: "Kurse in der Roadmap",
+    heroMetricCategories: "Fachbereiche",
+    heroMetricVisitors: "Eindeutige Besuche",
+    sandboxTabsAria: "Vorschau der Lernumgebung wechseln",
+    sandboxPreviewLabel: "Interaktive Browser-Vorschau",
+    sandboxReset: "Zurücksetzen",
+    sandboxRun: "Im Browser ausführen",
+    sandboxHint: "Ohne Installation, Ausführung im Browser",
+    sandboxOutputLabel: "Ausgabe",
+    sandboxPrompts: {
+      python: "Beispielaufgabe (Python): Summieren Sie alle Bestellungen ab 100 und geben Sie das Ergebnis aus. Ändern Sie Werte oder Schwelle und testen Sie erneut.",
+      sql: "Beispielaufgabe (SQL): Berechnen Sie den Gesamtumsatz pro Region aus der Tabelle sales in absteigender Reihenfolge.",
+      git: "Beispielaufgabe (Git): Prüfen Sie den Status, legen Sie einen neuen Branch an und committen Sie pipeline.py.",
+    },
+    sandboxLaunch: {
+      python: "Vollständigen Python-Kurs öffnen (learn-python)",
+      sql: "Vollständigen SQL-Kurs öffnen (learn-sql)",
+      git: "Vollständigen Git-Kurs öffnen (learn-git)",
+    },
+    sandboxPass: "Aufgabe bestätigt",
+    sandboxRan: "Eigene Eingabe ausgeführt",
+    sandboxErr: "Syntax prüfen",
+    readyHeading: "Direkt im Browser üben",
+    readyLede: "Veröffentlichte und nahezu fertige Kurse laufen direkt im Browser mit schrittweisen Aufgaben und unmittelbarem Feedback.",
+    readyTabsAria: "Aktive Kurse filtern",
+    readyTabPublished: "Veröffentlicht",
+    readyTabNearComplete: "Fast fertig",
+    openCourseCue: "Labor öffnen",
+    openCourseReviewCue: "Prüfversion öffnen",
+    openCourseDevCue: "Entwicklungsversion öffnen",
+    langMultiShort: "DE, EN, FA",
+    langEnShort: "Inhalt auf Englisch",
+    methodHeading: "Wie die Kurse bei Aghili Labs funktionieren",
+    method1Title: "Echte Ausführung im Browser ohne Einrichtung",
+    method1Body: 'Die Kurse laufen clientseitig mit <span class="tech" dir="ltr" translate="no">Pyodide</span>, <span class="tech" dir="ltr" translate="no">WebR</span>, <span class="tech" dir="ltr" translate="no">SQLite Wasm</span> oder virtuellen Dateisystemen, sodass Sie sofort starten können.',
+    method2Title: "Schrittweise Aufgaben mit direkter Prüfung",
+    method2Body: "Statt langer Theorieblöcke führen gestufte Übungen, klare Fehlermeldungen und anschauliche Modelle sicher zum Verständnis.",
+    method3Title: "Dreisprachig auf Persisch, Englisch und Deutsch",
+    method3Body: "Alle veröffentlichten Kurse stehen in drei Sprachen bereit, mit sauberem Rechts-nach-links-Layout für Persisch und isolierter Code-Syntax.",
+    tracksHeading: "Empfohlene Lernpfade",
+    tracksLede: "Wählen Sie eine strukturierte Reihenfolge passend zu Ihrem Ziel. Veröffentlichte Schritte sind sofort im Browser nutzbar.",
+    trackMeta: {
+      "data-engineering": {
+        title: "Data Engineering Grundlagen",
+        desc: "Von SQL und Python über Git-Workflows bis zur Datenmodellierung mit dbt und Orchestrierung mit Airflow.",
+      },
+      analytics: {
+        title: "Datenanalyse & Statistik",
+        desc: "Statistisches Rechnen mit R, analytisches SQL, Python-Grundlagen, Zeitreihen und Machine Learning.",
+      },
+      mlops: {
+        title: "MLOps & reproduzierbare Pipelines",
+        desc: "Paketverwaltung mit pip und uv, Versionierung mit Git und DVC, MLOps-Prozesse und Container.",
+      },
+      systems: {
+        title: "Systeme, Shell & APIs",
+        desc: "Kommandozeile unter CMD, PowerShell und Linux kombiniert mit Git und moderner API-Entwicklung.",
+      },
+    },
+    coursesHeading: "Gesamtkatalog mit 89 Kursen & Roadmap",
+    coursesLede: "Alle 89 Kurse in neun Fachbereichen. Aktive Kurse stehen jeweils am Anfang; geplante Themen sind klar als öffentliche Roadmap gekennzeichnet.",
+    statusSummaryAria: "Übersicht der Kursverfügbarkeit",
+    statusBarAria: "Verteilung des Entwicklungsstands von 89 Kursen",
+    statusTabsAria: "Katalog nach Entwicklungsstand filtern",
+    statusFilterClear: "Alle anzeigen",
+    statusFilterActiveText: "Statusfilter: {label} ({count} Kurse)",
+    statusLegendPublished: "Veröffentlicht",
+    statusLegendNearComplete: "Fast fertig",
+    statusLegendInDev: "In Entwicklung",
+    statusLegendPlanned: "Geplant",
+    statusCardLabelPublished: "Veröffentlicht",
+    statusCardSubPublished: "Online & interaktiv nutzbar",
+    statusCardLabelNearComplete: "Fast fertig",
+    statusCardSubNearComplete: "In der finalen Überprüfung",
+    statusCardLabelInDev: "In Entwicklung",
+    statusCardSubInDev: "Sandboxen & Aufgaben in Arbeit",
+    statusCardLabelPlanned: "Geplant",
+    statusCardSubPlanned: "In der öffentlichen Roadmap",
+    searchPlaceholder: "Kurse oder Tools suchen (SQL, Python, C++)…",
+    searchAria: "Kurse suchen",
+    searchClearAria: "Suche löschen",
+    categoryTabsAria: "Katalog nach Fachbereich filtern",
+    resultSummaryAll: "{shown} von {total} Kursen angezeigt",
+    emptyTitle: "Keine passenden Kurse für die aktuelle Auswahl",
+    emptyHint: "Ändern Sie den Suchbegriff oder setzen Sie Status- und Fachbereichsfilter zurück.",
+    emptyResetBtn: "Alle Filter zurücksetzen",
+    aboutHeading: "Aus der Industriepraxis zur freien Bildung",
+    authorName: "Ali Sadeghi Aghili",
+    authorSub: "Gründer & Autor",
+    cred1Label: "Ausbildung",
+    cred1Val: "Promotion in Industrial Engineering (Automatisierung)",
+    cred2Label: "Erfahrung",
+    cred2Val: "Seit 2012 beruflich im Datenbereich tätig",
+    cred3Label: "Beratung",
+    cred3Val: "Industrieberatung für KI, Datenplattformen und Industrie 4.0",
+    cred4Label: "Lehre",
+    cred4Val: "Weiterbildungszentrum der Sharif University of Technology",
+    quoteText: "„Lesen allein reicht nicht. Man muss das Gelernte anwenden, Fehler machen und es erneut versuchen. Genau dafür entstehen diese Kurse.“",
+    storyNarrative:
+      "<p>Seit 2012 arbeite ich beruflich im Datenbereich. Heute umfasst meine Arbeit Programmierung, Data Engineering, Data Science und Systeme rund um Industrie 4.0, von ETL-Pipelines über statistische Modellierung bis zu Machine Learning und industrieller Telemetrie.</p>" +
+      "<p>Diese Sammlung habe ich ursprünglich für mein eigenes Team aufgebaut und anschließend erweitert, um den Menschen im Iran etwas zurückzugeben, die trotz aller Hindernisse weiter an ihrer Zukunft arbeiten. Niemand sollte wegen Kursgebühren vom Lernen ausgeschlossen sein.</p>" +
+      "<p>Heute steht das Angebot vorrangig für Lernende im Iran und zugleich für alle weltweit offen, um reale Berufs- und Lehrerfahrung frei zugänglich zu machen.</p>",
+    supportHeading: "Helfen Sie, diese Kurse weiterzuführen",
+    supportLede: "Alle Kurse sind kostenlos nutzbar, jede Unterstützung ist freiwillig. Wenn Ihnen die Labore geholfen haben, können Sie das Projekt auf drei Wegen fördern.",
+    supportDonateTitle: "Finanzielle Unterstützung",
+    supportDonateBody: "Ihre Spende ermöglicht mehr Entwicklungszeit für neue interaktive Kurse und Verbesserungen bestehender Labore. Jeder Beitrag hilft.",
+    donateTabsAria: "Spendenmethoden",
+    donateTabDomestic: "Iran / Rial (CoffeeBede)",
+    donateTabInternational: "International (Buy Me a Coffee)",
+    donateNoteDomestic: "Für Beiträge in Rial aus dem Iran scannen Sie den QR-Code oder öffnen Sie CoffeeBede.",
+    donateNoteInternational: "Scannen Sie den QR-Code oder unterstützen Sie international über Buy Me a Coffee.",
+    donateBtnDomestic: "Unterstützen über CoffeeBede",
+    donateBtnInternational: "Unterstützen über Buy Me a Coffee",
+    donateQrDomesticAlt: "CoffeeBede QR-Code",
+    donateQrInternationalAlt: "Buy Me a Coffee QR-Code",
+    supportShareTitle: "Kurs weiterempfehlen",
+    supportShareBody: "Schicken Sie den Direktlink eines passenden Kurses an Kolleginnen, Kollegen oder Studierende. So erreicht freies Lernen mehr Menschen.",
+    supportShareBtn: "Aktiven Kurs zum Teilen wählen",
+    supportContribTitle: "Auf GitHub mitwirken",
+    supportContribBody: "Einen Fehler in Text oder Code entdeckt? Melden Sie Probleme, schlagen Sie Übungen vor oder helfen Sie bei Übersetzungen auf GitHub.",
+    supportContribBtn: "Auf GitHub mitmachen",
+    ctaHeading: "Bildung darf nicht hinter Bezahlschranken stehen.",
+    ctaLede: "Öffnen Sie heute einen interaktiven Kurs oder helfen Sie mit, diesen Zugang für die nächste Person offen zu halten.",
+    ctaStart: "Lernen starten",
+    ctaDonate: "Projekt unterstützen",
+    footerText: "Kostenlose interaktive Kurse von Ali Sadeghi Aghili für die Menschen im Iran und alle, die lernen möchten.",
+    footerLinksAria: "Externe Links",
+    footerCoffeeBede: "CoffeeBede",
+    footerBmc: "Buy Me a Coffee",
+    footerMission: "Freie Bildung für alle",
+    visitorsTitle: "Gesamtzahl der Besuche (synchronisiert)",
+    courseVisitorsTooltip: "Besuchende dieses Kurses",
+    shareLabel: "Teilen",
+    copiedToast: "Kurslink kopiert",
+    copyFailed: "Automatisches Kopieren fehlgeschlagen. Wählen Sie den Link unten aus und kopieren Sie ihn.",
+    courseLinkLabel: "Kurslink",
+    closeLabel: "Schließen",
+    courseUnit: "Kurse",
+    courseContentLangNote: "Der Kursinhalt ist derzeit auf Englisch",
+    courseContentLangNoteMulti: "Auf Deutsch, Englisch und Persisch verfügbar",
+    plannedNote: "In der öffentlichen Roadmap (noch nicht veröffentlicht)",
+    statusLabels: {
+      published: "Veröffentlicht",
+      near_complete: "Fast fertig",
+      in_development: "In Entwicklung",
+      planned: "Geplant",
+    },
+    filterLabels: {
+      all: "Alle",
+      languages: "Sprachen",
+      systems: "Systeme & Shell",
+      architecture: "Architektur",
+      platforms: "Cloud & Plattformen",
+      data: "Daten & Analytik",
+      mlops: "MLOps",
+      ml: "ML & KI",
+      web: "Web & Apps",
+      iot: "IoT & Edge",
+    },
+    categoryTitles: {
+      languages: "Programmiersprachen",
+      systems: "Shell, Systeme & Tools",
+      architecture: "Architektur & Software-Handwerk",
+      platforms: "Cloud, Plattformen & Ops",
+      data: "Daten & Analytik",
+      mlops: "MLOps & Pipelines",
+      ml: "Machine Learning & KI",
+      web: "Web & Anwendungen",
+      iot: "IoT, Hardware & Edge",
+    },
+    categoryBlurbs: {
+      languages: "Grundlagen, Speichermodelle und Syntax",
+      systems: "Kommandozeile, Linux, Git und Netzwerke",
+      architecture: "Sauberes Softwaredesign, Testing und verteilte Architektur",
+      platforms: "Container, Cloud-Infrastruktur, Pakete und Observability",
+      data: "Relationale Datenbanken, Datenmodellierung und verteilte Analytik",
+      mlops: "Modell-Lebenszyklus, Datenversionierung und Pipelines",
+      ml: "Mathematik, Statistik, Deep Learning, LLMs und Agenten",
+      web: "Web-Grundlagen, reaktive Dashboards und APIs",
+      iot: "Physical Computing, industrielle Telemetrie und Edge-KI",
+    },
+  },
+};
+
+/** @type {"fa" | "en" | "de"} */
+let currentLang = "fa";
+
+/** @type {"published" | "near_complete"} */
+let activeReadyTab = "published";
+
+/** @type {"python" | "sql" | "git"} */
+let activeSandboxTab = "python";
+
+const STATUS_META = {
+  published: { label: "منتشرشده", className: "status-published" },
+  near_complete: { label: "تقریباً تمام", className: "status-near-complete" },
+  in_development: { label: "در حال توسعه", className: "status-in-development" },
+  planned: { label: "برنامه‌ریزی‌شده", className: "status-planned" },
+};
+
 const COURSE_VISITORS_STORAGE_KEY = "aghili-labs:course-visitors:v6";
 
-/**
- * In-memory cache of course visitor counts for synchronous zero-latency rendering.
- * @type {Record<string, number>}
- */
+/** @type {Record<string, number>} */
 const courseVisitorsCache = {};
 
 try {
@@ -1623,84 +1851,1014 @@ try {
   }
 } catch {}
 
-/**
- * Build a course card element.
- *
- * @param {Course} course
- * @returns {HTMLElement}
- */
+/** @type {Map<string, Course>} */
+const COURSE_BY_SLUG = new Map();
+Object.values(CATEGORIES).forEach((cat) => {
+  cat.courses.forEach((course) => {
+    COURSE_BY_SLUG.set(course.slug, course);
+  });
+});
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function formatTitle(title) {
+  if (!/[\u0600-\u06FF]/.test(title)) {
+    return `<span dir="ltr" translate="no">${escapeHtml(title)}</span>`;
+  }
+  return escapeHtml(title);
+}
+
+function formatDesc(text) {
+  return escapeHtml(text).replace(
+    /[A-Za-z](?:[A-Za-z0-9./+-]*[A-Za-z0-9+])?(?:\s+[A-Za-z0-9](?:[A-Za-z0-9./+-]*[A-Za-z0-9+])?)*/g,
+    (token) => `<span class="tech" dir="ltr" translate="no">${token}</span>`
+  );
+}
+
+function toPersianDigits(val) {
+  const farsi = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+  return String(val).replace(/\d/g, (d) => farsi[Number(d)]);
+}
+
+function formatCount(n) {
+  if (currentLang === "fa") return toPersianDigits(Math.round(n).toLocaleString("en-US"));
+  if (currentLang === "de") return Math.round(n).toLocaleString("de-DE");
+  return Math.round(n).toLocaleString("en-US");
+}
+
+function formatSimpleNumber(n) {
+  return currentLang === "fa" ? toPersianDigits(n) : String(n);
+}
+
+function normalizeSearchText(text) {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u064a\u0649]/g, "\u06cc")
+    .replace(/\u0643/g, "\u06a9")
+    .replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, "")
+    .replace(/[\s\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069]/g, "");
+}
+
+function courseSearchText(course) {
+  const enDesc = (typeof COURSE_DESC_EN !== "undefined" && COURSE_DESC_EN[course.slug]) || "";
+  const deDesc = (typeof COURSE_DESC_DE !== "undefined" && COURSE_DESC_DE[course.slug]) || "";
+  const keywords = Array.isArray(course.keywords) ? course.keywords : [];
+  return normalizeSearchText(
+    [course.title, course.en, course.desc, enDesc, deDesc, course.slug, ...keywords].join(" ")
+  );
+}
+
+function getLocalizedDescHtml(course) {
+  if (currentLang === "fa") return formatDesc(course.desc);
+  if (currentLang === "de") {
+    return escapeHtml(COURSE_DESC_DE[course.slug] || COURSE_DESC_EN[course.slug] || course.desc);
+  }
+  return escapeHtml(COURSE_DESC_EN[course.slug] || course.desc);
+}
+
+function getShareIconSvg() {
+  return (
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<circle cx="18" cy="5" r="2.6"/>' +
+    '<circle cx="6" cy="12" r="2.6"/>' +
+    '<circle cx="18" cy="19" r="2.6"/>' +
+    '<path d="M8.3 10.8l7.4-4.2M8.3 13.2l7.4 4.2"/>' +
+    "</svg>"
+  );
+}
+
+function getExternalIconSvg() {
+  return (
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M7 17L17 7"/>' +
+    '<path d="M9 7h8v8"/>' +
+    "</svg>"
+  );
+}
+
+function getVisitorsBadgeHtml(course) {
+  const dict = I18N[currentLang] || I18N.fa;
+  if (course.status !== "published") return "";
+
+  const known = KNOWN_COURSE_VISITORS[course.slug];
+  const cachedCount = courseVisitorsCache[course.slug] ?? known?.baseCount;
+  const hasKnownSource = Boolean(known || typeof courseVisitorsCache[course.slug] === "number");
+  if (!hasKnownSource) return "";
+
+  const visitorCountText = typeof cachedCount === "number" ? formatCount(cachedCount) : "…";
+  const tip = dict.courseVisitorsTooltip || dict.visitorsTitle || "Visitors";
+
+  return (
+    `<span class="course-visitors" data-course-visitors="${course.slug}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}: ${escapeHtml(visitorCountText)}">` +
+    '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M1.5 8C3.2 4.8 5.4 3.5 8 3.5S12.8 4.8 14.5 8c-1.7 3.2-3.9 4.5-6.5 4.5S3.2 11.2 1.5 8Z"/>' +
+    '<circle cx="8" cy="8" r="2.2"/>' +
+    "</svg>" +
+    `<span class="course-visitors-count">${escapeHtml(visitorCountText)}</span>` +
+    "</span>"
+  );
+}
+
+/* Interactive Hero Sandbox Evaluators (Safe, Deterministic, Client-Side) */
+
+/** @type {Record<"python" | "sql" | "git", string | null>} */
+const sandboxDrafts = { python: null, sql: null, git: null };
+
+function evalPythonAggregate(expr, vars) {
+  const m = expr.match(
+    /^(sum|len|max|min)\(\s*(?:\[?\s*([a-zA-Z_]\w*)(?:\s*([*+\-/])\s*(-?\d+(?:\.\d+)?))?\s+for\s+\2\s+in\s+([a-zA-Z_]\w*)(?:\s+if\s+\2\s*(>=|<=|>|<|==|!=)\s*(-?\d+(?:\.\d+)?))?\s*\]?|([a-zA-Z_]\w*))\s*\)$/
+  );
+  if (!m) return { matched: false };
+  const fn = m[1];
+  const mapOp = m[3];
+  const mapNum = m[4] !== undefined ? Number(m[4]) : null;
+  const sourceName = m[5] || m[8];
+  const filterOp = m[6];
+  const threshold = m[7] !== undefined ? Number(m[7]) : null;
+
+  if (!vars.has(sourceName)) {
+    return { matched: true, error: `NameError: name '${sourceName}' is not defined` };
+  }
+  const sourceVal = vars.get(sourceName);
+  if (!Array.isArray(sourceVal)) {
+    return { matched: true, error: `TypeError: '${sourceName}' object is not iterable` };
+  }
+
+  let items = filterOp
+    ? sourceVal.filter((v) => {
+        if (filterOp === ">=") return v >= threshold;
+        if (filterOp === "<=") return v <= threshold;
+        if (filterOp === ">") return v > threshold;
+        if (filterOp === "<") return v < threshold;
+        if (filterOp === "==") return v === threshold;
+        if (filterOp === "!=") return v !== threshold;
+        return true;
+      })
+    : sourceVal.slice();
+
+  if (mapOp && mapNum !== null) {
+    if (mapOp === "/" && mapNum === 0) {
+      return { matched: true, error: "ZeroDivisionError: division by zero" };
+    }
+    items = items.map((v) => {
+      if (mapOp === "*") return v * mapNum;
+      if (mapOp === "/") return v / mapNum;
+      if (mapOp === "+") return v + mapNum;
+      return v - mapNum;
+    });
+  }
+
+  if (fn === "sum") return { matched: true, value: items.reduce((a, b) => a + b, 0) };
+  if (fn === "len") return { matched: true, value: items.length };
+  if (items.length === 0) {
+    return { matched: true, error: `ValueError: ${fn}() iterable argument is empty` };
+  }
+  return { matched: true, value: fn === "max" ? Math.max(...items) : Math.min(...items) };
+}
+
+function stripPythonComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === quote && line[i - 1] !== "\\") quote = null;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "#") {
+      return line.slice(0, i).trim();
+    }
+  }
+  return line.trim();
+}
+
+function splitTopLevelArgs(expr) {
+  const args = [];
+  let current = "";
+  let depth = 0;
+  let quote = null;
+  for (let i = 0; i < expr.length; i += 1) {
+    const ch = expr[i];
+    if (quote) {
+      current += ch;
+      if (ch === quote && expr[i - 1] !== "\\") quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+    } else if (ch === "(" || ch === "[") {
+      depth += 1;
+      current += ch;
+    } else if (ch === ")" || ch === "]") {
+      depth -= 1;
+      current += ch;
+    } else if (ch === "," && depth === 0) {
+      args.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim() || args.length > 0) args.push(current.trim());
+  return args;
+}
+
+function evalPythonExpr(expr, vars) {
+  const trimmed = expr.trim();
+  if (!trimmed) return { error: "SyntaxError: empty expression" };
+
+  if (/^"[^"]*"$/.test(trimmed) || /^'[^']*'$/.test(trimmed)) {
+    return { value: trimmed.slice(1, -1) };
+  }
+  if (/^["']/.test(trimmed) || /["']$/.test(trimmed)) {
+    return { error: "SyntaxError: unterminated or mismatched string literal" };
+  }
+
+  const agg = evalPythonAggregate(trimmed, vars);
+  if (agg.matched) {
+    return agg.error ? { error: agg.error } : { value: agg.value };
+  }
+
+  if (/^[a-zA-Z_]\w*$/.test(trimmed)) {
+    if (!vars.has(trimmed)) {
+      return { error: `NameError: name '${trimmed}' is not defined` };
+    }
+    return { value: vars.get(trimmed) };
+  }
+
+  if (/^[a-zA-Z0-9_\s+\-*/().]+$/.test(trimmed)) {
+    const arith = evalSafeArithmetic(trimmed, vars);
+    if (arith.error) return { error: arith.error };
+    return { value: arith.value };
+  }
+
+  return {
+    error:
+      "Preview limit: supports numeric lists, sum/len/max/min comprehensions, arithmetic, and print(). Open learn-python for full Pyodide.",
+  };
+}
+
+function evaluatePythonPreview(code) {
+  const lines = code
+    .split(/\r?\n/)
+    .map((l) => stripPythonComment(l))
+    .filter((l) => l.length > 0);
+
+  if (lines.length === 0) {
+    return { ok: false, matchedTarget: false, text: "Enter Python statements such as print(2 + 2)." };
+  }
+
+  /** @type {Map<string, number | string | number[]>} */
+  const vars = new Map();
+  const outputs = [];
+
+  for (const line of lines) {
+    const listMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*\[([^\]]*)\]$/);
+    if (listMatch) {
+      const varName = listMatch[1];
+      const inner = listMatch[2].trim();
+      if (!inner) {
+        vars.set(varName, []);
+        continue;
+      }
+      const parts = inner.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+      const nums = [];
+      for (const part of parts) {
+        if (!/^-?\d+(?:\.\d+)?$/.test(part)) {
+          return { ok: false, matchedTarget: false, text: `SyntaxError: invalid numeric item '${part}' in list.` };
+        }
+        nums.push(Number(part));
+      }
+      vars.set(varName, nums);
+      continue;
+    }
+
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if (printMatch) {
+      const rawArgs = printMatch[1].trim();
+      if (!rawArgs) {
+        outputs.push("");
+        continue;
+      }
+      const parts = splitTopLevelArgs(rawArgs);
+      const formatted = [];
+      for (const part of parts) {
+        if (!part) continue;
+        const evaluated = evalPythonExpr(part, vars);
+        if (evaluated.error) {
+          return { ok: false, matchedTarget: false, text: evaluated.error };
+        }
+        const val = evaluated.value;
+        formatted.push(Array.isArray(val) ? `[${val.join(", ")}]` : String(val));
+      }
+      outputs.push(formatted.join(" "));
+      continue;
+    }
+
+    const assignMatch = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+    if (assignMatch) {
+      const evaluated = evalPythonExpr(assignMatch[2], vars);
+      if (evaluated.error) {
+        return { ok: false, matchedTarget: false, text: evaluated.error };
+      }
+      vars.set(assignMatch[1], evaluated.value);
+      continue;
+    }
+
+    return {
+      ok: false,
+      matchedTarget: false,
+      text: `Preview limit: cannot run "${line.slice(0, 48)}" here. Open learn-python for the full Pyodide runtime.`,
+    };
+  }
+
+  if (outputs.length === 0) {
+    return { ok: false, matchedTarget: false, text: "No output produced. Add a print(...) statement." };
+  }
+
+  const text = outputs.join("\n");
+  const matchedTarget = text.trim() === "510";
+  return { ok: true, matchedTarget, text };
+}
+
+function evalSafeArithmetic(expr, vars = null) {
+  const tokens = expr.match(/\d+(?:\.\d+)?|[a-zA-Z_]\w*|[+\-*/()]/g);
+  if (!tokens || tokens.join("") !== expr.replace(/\s+/g, "")) {
+    return { error: "SyntaxError: invalid arithmetic expression" };
+  }
+  let pos = 0;
+  let divZero = false;
+  let customError = null;
+
+  function parseExpr() {
+    let val = parseTerm();
+    while (tokens[pos] === "+" || tokens[pos] === "-") {
+      const op = tokens[pos++];
+      const rhs = parseTerm();
+      val = op === "+" ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+
+  function parseTerm() {
+    let val = parseFactor();
+    while (tokens[pos] === "*" || tokens[pos] === "/") {
+      const op = tokens[pos++];
+      const rhs = parseFactor();
+      if (op === "/" && rhs === 0) {
+        divZero = true;
+        return NaN;
+      }
+      val = op === "*" ? val * rhs : val / rhs;
+    }
+    return val;
+  }
+
+  function parseFactor() {
+    if (tokens[pos] === "(") {
+      pos++;
+      const val = parseExpr();
+      if (tokens[pos] !== ")") return NaN;
+      pos++;
+      return val;
+    }
+    if (tokens[pos] === "-") {
+      pos++;
+      return -parseFactor();
+    }
+    if (tokens[pos] === "+") {
+      pos++;
+      return parseFactor();
+    }
+    if (pos >= tokens.length) return NaN;
+    const tok = tokens[pos];
+    if (/^\d/.test(tok)) {
+      pos++;
+      return Number(tok);
+    }
+    if (/^[a-zA-Z_]\w*$/.test(tok)) {
+      pos++;
+      if (!vars || !vars.has(tok)) {
+        customError = `NameError: name '${tok}' is not defined`;
+        return NaN;
+      }
+      const v = vars.get(tok);
+      if (typeof v !== "number") {
+        customError = `TypeError: unsupported operand type for '${tok}'`;
+        return NaN;
+      }
+      return v;
+    }
+    return NaN;
+  }
+
+  const res = parseExpr();
+  if (customError) return { error: customError };
+  if (divZero) return { error: "ZeroDivisionError: division by zero" };
+  if (pos !== tokens.length || !Number.isFinite(res)) {
+    return { error: "SyntaxError: invalid arithmetic expression" };
+  }
+  return { value: res };
+}
+
+const SQL_SAMPLE_ROWS = [
+  { region: "Tehran", revenue: 420 },
+  { region: "Isfahan", revenue: 280 },
+  { region: "Tehran", revenue: 310 },
+  { region: "Shiraz", revenue: 260 },
+  { region: "Isfahan", revenue: 190 },
+  { region: "Shiraz", revenue: 150 },
+];
+
+function computeSqlAggregate(fn, vals) {
+  if (vals.length === 0) return fn === "count" ? 0 : null;
+  if (fn === "avg") return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  if (fn === "count") return vals.length;
+  if (fn === "min") return Math.min(...vals);
+  if (fn === "max") return Math.max(...vals);
+  return vals.reduce((a, b) => a + b, 0);
+}
+
+function compareSqlNumber(lhs, op, rhs) {
+  if (op === ">=") return lhs >= rhs;
+  if (op === "<=") return lhs <= rhs;
+  if (op === ">") return lhs > rhs;
+  if (op === "<") return lhs < rhs;
+  if (op === "!=" || op === "<>") return lhs !== rhs;
+  return lhs === rhs;
+}
+
+function evaluateSqlPreview(code) {
+  const cleaned = code
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/--[^\r\n]*/g, " ");
+  const normalized = cleaned.replace(/\s+/g, " ").trim().replace(/;$/, "");
+  if (!normalized || !/^select\s+/i.test(normalized) || !/\bfrom\s+sales\b/i.test(normalized)) {
+    return {
+      ok: false,
+      matchedTarget: false,
+      text: "SQLite Error: query must SELECT from the `sales` table.",
+    };
+  }
+
+  const selectPart = normalized.match(/^select\s+([\s\S]+?)\s+from\s+sales\b/i)?.[1]?.trim() || "";
+  let rows = SQL_SAMPLE_ROWS.slice();
+
+  const whereClause = normalized.match(
+    /\bwhere\s+([\s\S]+?)(?:\s+group\s+by\b|\s+having\b|\s+order\s+by\b|\s+limit\b|$)/i
+  )?.[1]?.trim();
+  let hadWhere = false;
+  if (whereClause) {
+    hadWhere = true;
+    const revMatch = whereClause.match(/^revenue\s*(>=|<=|<>|!=|>|<|=)\s*(-?\d+(?:\.\d+)?)$/i);
+    const regMatch = whereClause.match(/^region\s*(=|!=|<>)\s*['"]([^'"]+)['"]$/i);
+    if (revMatch) {
+      const op = revMatch[1];
+      const val = Number(revMatch[2]);
+      rows = rows.filter((r) => compareSqlNumber(r.revenue, op, val));
+    } else if (regMatch) {
+      const op = regMatch[1];
+      const target = regMatch[2].toLowerCase();
+      rows = rows.filter((r) => {
+        const eq = r.region.toLowerCase() === target;
+        return op === "=" ? eq : !eq;
+      });
+    } else {
+      return {
+        ok: false,
+        matchedTarget: false,
+        text: `Preview limit: unsupported WHERE clause "${whereClause}". Try WHERE revenue >= 200 or WHERE region = 'Tehran'.`,
+      };
+    }
+  }
+
+  const hasGroupBy = /\bgroup\s+by\s+region\b/i.test(normalized);
+  const aggMatch = selectPart.match(/\b(sum|avg|count|min|max)\s*\(\s*(\*|revenue)\s*\)(?:\s+as\s+([a-zA-Z_]\w*))?/i);
+  const aggFn = aggMatch ? aggMatch[1].toLowerCase() : null;
+  const aggAlias = aggMatch?.[3] || null;
+  const defaultAggCol = { sum: "total", avg: "avg_rev", count: "orders", min: "min_rev", max: "max_rev" };
+
+  if (hasGroupBy && !aggFn) {
+    return {
+      ok: false,
+      matchedTarget: false,
+      text: "Preview limit: include an aggregate such as SUM(revenue), AVG(revenue), MIN(revenue), MAX(revenue), or COUNT(*).",
+    };
+  }
+
+  if (!hasGroupBy && aggFn) {
+    const col = aggAlias || defaultAggCol[aggFn] || aggFn;
+    const aggVal = computeSqlAggregate(aggFn, rows.map((r) => r.revenue));
+    const displayVal = aggVal === null ? "NULL" : String(aggVal);
+    const width = Math.max(col.length, displayVal.length) + 2;
+    return {
+      ok: true,
+      matchedTarget: false,
+      text: `${col.padEnd(width)}\n${"-".repeat(width)}\n${displayVal}`,
+    };
+  }
+
+  let resultRows;
+  let metricCol = "total";
+
+  if (hasGroupBy) {
+    const groups = new Map();
+    rows.forEach((r) => {
+      const list = groups.get(r.region) || [];
+      list.push(r.revenue);
+      groups.set(r.region, list);
+    });
+    metricCol = aggAlias || defaultAggCol[aggFn] || "total";
+    resultRows = Array.from(groups.entries()).map(([region, vals]) => ({
+      region,
+      value: computeSqlAggregate(aggFn, vals),
+    }));
+  } else {
+    metricCol = "revenue";
+    resultRows = rows.map((r) => ({ region: r.region, value: r.revenue }));
+  }
+
+  const havingClause = normalized.match(/\bhaving\s+([\s\S]+?)(?:\s+order\s+by\b|\s+limit\b|$)/i)?.[1]?.trim();
+  let hadHaving = false;
+  if (havingClause) {
+    hadHaving = true;
+    if (!hasGroupBy) {
+      return {
+        ok: false,
+        matchedTarget: false,
+        text: "SQLite Error: HAVING requires a GROUP BY clause.",
+      };
+    }
+    const havMatch = havingClause.match(
+      /^(?:(?:sum|avg|count|min|max)\s*\(\s*(?:\*|revenue)\s*\)|[a-zA-Z_]\w*)\s*(>=|<=|<>|!=|>|<|=)\s*(-?\d+(?:\.\d+)?)$/i
+    );
+    if (!havMatch) {
+      return {
+        ok: false,
+        matchedTarget: false,
+        text: `Preview limit: unsupported HAVING clause "${havingClause}". Try HAVING SUM(revenue) > 500.`,
+      };
+    }
+    const op = havMatch[1];
+    const targetVal = Number(havMatch[2]);
+    resultRows = resultRows.filter((r) => compareSqlNumber(r.value, op, targetVal));
+  }
+
+  const orderMatch = normalized.match(
+    /\border\s+by\s+((?:sum|avg|count|min|max)\s*\(\s*(?:\*|revenue)\s*\)|[a-zA-Z_]\w*|\d+)(?:\s+(asc|desc))?/i
+  );
+  const orderTarget = orderMatch ? orderMatch[1].toLowerCase().replace(/\s+/g, "") : null;
+  const orderDir = orderMatch ? (orderMatch[2] || "asc").toLowerCase() : null;
+  const orderByRegion = orderTarget === "region" || orderTarget === "1";
+
+  if (orderTarget) {
+    const mul = orderDir === "desc" ? -1 : 1;
+    if (orderByRegion) {
+      resultRows.sort((a, b) => a.region.localeCompare(b.region) * mul);
+    } else {
+      resultRows.sort((a, b) => (a.value - b.value) * mul);
+    }
+  }
+
+  const limitMatch = normalized.match(/\blimit\s+(\d+)/i);
+  if (limitMatch) {
+    resultRows = resultRows.slice(0, Math.max(0, Number(limitMatch[1])));
+  }
+
+  const header = `${"region".padEnd(11)}| ${metricCol}`;
+  const sep = `${"-".repeat(11)}+${"-".repeat(metricCol.length + 2)}`;
+  const body =
+    resultRows.length > 0
+      ? resultRows.map((r) => `${r.region.padEnd(11)}| ${r.value}`).join("\n")
+      : "(0 rows)";
+  const matchedTarget =
+    hasGroupBy &&
+    aggFn === "sum" &&
+    Boolean(orderTarget) &&
+    !orderByRegion &&
+    orderDir === "desc" &&
+    !hadWhere &&
+    !hadHaving &&
+    !limitMatch;
+
+  return { ok: true, matchedTarget, text: `${header}\n${sep}\n${body}` };
+}
+
+function evaluateGitPreview(code) {
+  const lines = code
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+
+  const branches = new Set(["main"]);
+  let branch = "main";
+  let modified = true;
+  let staged = false;
+  let committed = false;
+  let commitMsg = "";
+  let hadError = false;
+  const out = [];
+
+  for (const cmd of lines) {
+    if (cmd === "git status") {
+      if (!modified && !staged) {
+        out.push(`On branch ${branch}\nnothing to commit, working tree clean`);
+      } else if (staged) {
+        out.push(`On branch ${branch}\nChanges to be committed:\n  modified: pipeline.py`);
+      } else {
+        out.push(`On branch ${branch}\nChanges not staged:\n  modified: pipeline.py`);
+      }
+    } else if (/^git\s+status\s+(?:-s|--short)$/.test(cmd)) {
+      if (!modified && !staged) {
+        out.push("(clean)");
+      } else if (staged) {
+        out.push("M  pipeline.py");
+      } else {
+        out.push(" M pipeline.py");
+      }
+    } else if (/^git\s+(?:checkout\s+-b|switch\s+-c)\s+([a-zA-Z0-9/_-]+)$/.test(cmd)) {
+      const m = cmd.match(/^git\s+(?:checkout\s+-b|switch\s+-c)\s+([a-zA-Z0-9/_-]+)$/);
+      const nextBranch = m[1];
+      if (branches.has(nextBranch)) {
+        hadError = true;
+        out.push(`fatal: a branch named '${nextBranch}' already exists`);
+      } else {
+        branches.add(nextBranch);
+        branch = nextBranch;
+        out.push(`Switched to a new branch '${branch}'`);
+      }
+    } else if (/^git\s+(?:checkout|switch)\s+([a-zA-Z0-9/_-]+)$/.test(cmd)) {
+      const m = cmd.match(/^git\s+(?:checkout|switch)\s+([a-zA-Z0-9/_-]+)$/);
+      const targetBranch = m[1];
+      if (!branches.has(targetBranch)) {
+        hadError = true;
+        out.push(`error: pathspec '${targetBranch}' did not match any branch`);
+      } else {
+        branch = targetBranch;
+        out.push(`Switched to branch '${branch}'`);
+      }
+    } else if (/^git\s+add\s+(\.|pipeline\.py|-A)$/.test(cmd)) {
+      if (!modified && !staged) {
+        out.push("nothing to add, working tree clean");
+      } else {
+        staged = true;
+        out.push("staged: pipeline.py");
+      }
+    } else if (/^git\s+commit\s+(?:-(?:a\s+-m|am|m))\s+(?:"([^"]+)"|'([^']+)')$/.test(cmd)) {
+      const m = cmd.match(/^git\s+commit\s+(-(a\s+-m|am|m))\s+(?:"([^"]+)"|'([^']+)')$/);
+      const autoStage = m[2] !== "m";
+      if (autoStage && modified) staged = true;
+      if (!staged) {
+        hadError = true;
+        out.push(
+          modified
+            ? "error: nothing staged. Run `git add pipeline.py` first."
+            : "nothing to commit, working tree clean"
+        );
+      } else {
+        staged = false;
+        modified = false;
+        committed = true;
+        commitMsg = m[3] || m[4];
+        out.push(`[${branch} c4d8a19] ${commitMsg}\n 1 file changed, 12 insertions(+)`);
+      }
+    } else if (/^git\s+log/.test(cmd)) {
+      const extra = committed ? `c4d8a19 (${branch}) ${commitMsg}\n` : "";
+      out.push(`${extra}b9e2d18 (main) Add schema validation\na1c4f02 Init ETL pipeline`);
+    } else if (cmd === "git branch") {
+      const list = Array.from(branches).map((b) => (b === branch ? `* ${b}` : `  ${b}`));
+      out.push(list.join("\n"));
+    } else {
+      hadError = true;
+      out.push(`$ ${cmd}\ncommand not supported in preview (open full learn-git lab)`);
+    }
+  }
+
+  if (out.length === 0) {
+    return { ok: false, matchedTarget: false, text: "Enter a git command such as `git status`." };
+  }
+
+  const matchedTarget = !hadError && branch !== "main" && committed;
+  return { ok: !hadError, matchedTarget, text: out.join("\n") };
+}
+
+function renderSandboxState(resetCode = false) {
+  const dict = I18N[currentLang] || I18N.fa;
+  const lab = SANDBOX_LABS[activeSandboxTab] || SANDBOX_LABS.python;
+
+  document.querySelectorAll(".sandbox-tab").forEach((btn) => {
+    const isActive = btn.dataset.sandbox === activeSandboxTab;
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+
+  const panelEl = document.getElementById("sandbox-panel");
+  if (panelEl) panelEl.setAttribute("aria-labelledby", `sandbox-tab-${activeSandboxTab}`);
+
+  const promptEl = document.getElementById("sandbox-prompt");
+  const filenameEl = document.getElementById("sandbox-filename");
+  const codeEl = document.getElementById("sandbox-code");
+  const launchEl = document.getElementById("sandbox-launch");
+  const launchTextEl = document.getElementById("sandbox-launch-text");
+
+  if (promptEl) promptEl.textContent = dict.sandboxPrompts[activeSandboxTab] || "";
+  if (filenameEl) filenameEl.textContent = lab.filename;
+  if (codeEl && (resetCode || !codeEl.dataset.initialized)) {
+    if (resetCode) {
+      sandboxDrafts[activeSandboxTab] = null;
+      codeEl.value = lab.defaultCode;
+    } else {
+      codeEl.value = sandboxDrafts[activeSandboxTab] ?? lab.defaultCode;
+    }
+    codeEl.dataset.initialized = activeSandboxTab;
+  }
+  if (launchEl) launchEl.href = `${BASE}/${lab.slug}/`;
+  if (launchTextEl) launchTextEl.textContent = dict.sandboxLaunch[activeSandboxTab] || lab.slug;
+
+  runSandboxEvaluation();
+}
+
+function runSandboxEvaluation() {
+  const dict = I18N[currentLang] || I18N.fa;
+  const codeEl = document.getElementById("sandbox-code");
+  const outputEl = document.getElementById("sandbox-output");
+  const statusEl = document.getElementById("sandbox-status");
+  if (!codeEl || !outputEl || !statusEl) return;
+
+  const source = codeEl.value;
+  let res;
+  if (activeSandboxTab === "python") res = evaluatePythonPreview(source);
+  else if (activeSandboxTab === "sql") res = evaluateSqlPreview(source);
+  else res = evaluateGitPreview(source);
+
+  outputEl.textContent = res.text;
+  statusEl.className = "sandbox-status";
+  if (!res.ok) {
+    statusEl.classList.add("is-error");
+    statusEl.textContent = dict.sandboxErr;
+  } else if (res.matchedTarget) {
+    statusEl.textContent = dict.sandboxPass;
+  } else {
+    statusEl.classList.add("is-info");
+    statusEl.textContent = dict.sandboxRan;
+  }
+}
+
+function setupSandbox() {
+  const codeEl = document.getElementById("sandbox-code");
+
+  document.querySelectorAll(".sandbox-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.sandbox;
+      if (!target || !SANDBOX_LABS[target] || target === activeSandboxTab) return;
+      if (codeEl) sandboxDrafts[activeSandboxTab] = codeEl.value;
+      activeSandboxTab = target;
+      if (codeEl) codeEl.dataset.initialized = "";
+      renderSandboxState(false);
+    });
+  });
+
+  const runBtn = document.getElementById("sandbox-run");
+  if (runBtn) runBtn.addEventListener("click", runSandboxEvaluation);
+
+  const resetBtn = document.getElementById("sandbox-reset");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => renderSandboxState(true));
+  }
+
+  if (codeEl) {
+    codeEl.addEventListener("input", () => {
+      sandboxDrafts[activeSandboxTab] = codeEl.value;
+    });
+    codeEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        runSandboxEvaluation();
+      }
+    });
+  }
+
+  renderSandboxState(true);
+}
+
+/* Ready to Practice Flagship Showcase */
+
+function renderReadyShowcase() {
+  const grid = document.getElementById("ready-grid");
+  if (!grid) return;
+  const dict = I18N[currentLang] || I18N.fa;
+  const slugs = READY_ORDER[activeReadyTab] || READY_ORDER.published;
+
+  document.querySelectorAll(".ready-tab").forEach((btn) => {
+    const active = btn.dataset.readyTab === activeReadyTab;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  grid.setAttribute(
+    "aria-labelledby",
+    activeReadyTab === "published" ? "ready-tab-published" : "ready-tab-near"
+  );
+
+  const pubCount = READY_ORDER.published.length;
+  const nearCount = READY_ORDER.near_complete.length;
+  const pubCountEl = document.getElementById("ready-count-published");
+  const nearCountEl = document.getElementById("ready-count-near");
+  if (pubCountEl) pubCountEl.textContent = formatSimpleNumber(pubCount);
+  if (nearCountEl) nearCountEl.textContent = formatSimpleNumber(nearCount);
+
+  grid.replaceChildren();
+  slugs.forEach((slug, index) => {
+    const course = COURSE_BY_SLUG.get(slug);
+    if (!course) return;
+
+    const card = document.createElement("article");
+    const isFeatured = activeReadyTab === "published" && index < 2;
+    const isHalf = activeReadyTab === "near_complete" && index < 4;
+    const isTabletWide = activeReadyTab === "near_complete" && index === 0;
+    const spanClasses = [
+      isFeatured ? "is-featured" : "",
+      isHalf ? "is-half" : "",
+      isTabletWide ? "is-tablet-wide" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    card.className = `ready-card course-card${spanClasses ? ` ${spanClasses}` : ""}`;
+    card.dataset.slug = course.slug;
+
+    const courseUrl = `${BASE}/${course.slug}/`;
+    const shareTitle = currentLang === "fa" ? course.title : course.en;
+    const isMultiLang = Array.isArray(course.contentLanguages) && course.contentLanguages.length > 1;
+    const langPillText = isMultiLang ? dict.langMultiShort : dict.langEnShort;
+    const openCue = activeReadyTab === "published" ? dict.openCourseCue : dict.openCourseReviewCue;
+
+    const showEnSub =
+      currentLang === "fa" &&
+      course.title.trim().toLowerCase() !== course.en.trim().toLowerCase();
+    const titleInner =
+      currentLang === "fa"
+        ? `<a class="ready-title-link" href="${courseUrl}" target="_blank" rel="noopener noreferrer">${formatTitle(course.title)}</a>${
+            showEnSub ? `<p class="ready-en" dir="ltr" translate="no">${escapeHtml(course.en)}</p>` : ""
+          }`
+        : `<a class="ready-title-link" href="${courseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(course.en)}</a>`;
+
+    card.innerHTML =
+      '<div class="ready-card-top">' +
+      '<div class="ready-card-ident">' +
+      `<div class="ready-logo"><img src="assets/logos/${course.logo}.svg" alt="" width="44" height="44" loading="lazy" decoding="async" /></div>` +
+      `<div class="ready-title-wrap">${titleInner}</div>` +
+      "</div>" +
+      `<button class="course-share" type="button" data-course-url="${courseUrl}" data-course-title="${escapeHtml(shareTitle)}" aria-label="${escapeHtml(dict.shareLabel)} ${escapeHtml(shareTitle)}">${getShareIconSvg()}</button>` +
+      "</div>" +
+      `<p class="ready-desc">${getLocalizedDescHtml(course)}</p>` +
+      '<div class="ready-meta">' +
+      '<div class="ready-meta-left">' +
+      `<span class="lang-pill${isMultiLang ? " is-multi" : ""}">${escapeHtml(langPillText)}</span>` +
+      getVisitorsBadgeHtml(course) +
+      "</div>" +
+      `<span class="ready-open-cue" aria-hidden="true"><span>${escapeHtml(openCue)}</span>${getExternalIconSvg()}</span>` +
+      "</div>";
+
+    grid.appendChild(card);
+  });
+}
+
+function setupReadyTabs() {
+  document.querySelectorAll(".ready-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.readyTab;
+      if (!target || (target !== "published" && target !== "near_complete")) return;
+      if (target === activeReadyTab) return;
+      activeReadyTab = target;
+      renderReadyShowcase();
+      setupCourseVisitors();
+    });
+  });
+}
+
+/* Curated Learning Tracks */
+
+function renderTracks() {
+  const container = document.getElementById("tracks-grid");
+  if (!container) return;
+  const dict = I18N[currentLang] || I18N.fa;
+
+  container.replaceChildren();
+  LEARNING_TRACKS.forEach((track) => {
+    const info = dict.trackMeta[track.id];
+    if (!info) return;
+
+    const panel = document.createElement("article");
+    panel.className = "track-panel";
+
+    const stepsHtml = track.slugs
+      .map((slug, idx) => {
+        const course = COURSE_BY_SLUG.get(slug);
+        if (!course) return "";
+        const meta = STATUS_META[course.status] || STATUS_META.in_development;
+        const label = dict.statusLabels[course.status] || meta.label;
+        const name = currentLang === "fa" ? formatTitle(course.title) : escapeHtml(course.en);
+        const courseUrl = `${BASE}/${course.slug}/`;
+        const stepNum = formatSimpleNumber(idx + 1);
+        return (
+          '<li class="track-step">' +
+          `<a class="track-step-row" href="${courseUrl}" target="_blank" rel="noopener noreferrer">` +
+          '<span class="track-step-main">' +
+          `<span class="track-step-num" aria-hidden="true">${stepNum}</span>` +
+          `<span class="track-step-name">${name}</span>` +
+          "</span>" +
+          '<span class="track-step-end">' +
+          `<span class="track-step-badge ${meta.className}">${escapeHtml(label)}</span>` +
+          `<span class="track-step-cue" aria-hidden="true">${getExternalIconSvg()}</span>` +
+          "</span>" +
+          "</a>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    const descHtml = currentLang === "fa" ? formatDesc(info.desc) : escapeHtml(info.desc);
+    panel.innerHTML =
+      '<div class="track-head">' +
+      `<h3>${escapeHtml(info.title)}</h3>` +
+      `<p>${descHtml}</p>` +
+      "</div>" +
+      `<ol class="track-steps">${stepsHtml}</ol>`;
+
+    container.appendChild(panel);
+  });
+}
+
+/* Complete 89-Course Catalog */
+
 function createCourseCard(course) {
   const dict = I18N[currentLang] || I18N.fa;
   const meta = STATUS_META[course.status] || STATUS_META.in_development;
   const isPlanned = course.status === "planned";
-  const hasVisitorCounter = Boolean(KNOWN_COURSE_VISITORS[course.slug] || courseVisitorsCache[course.slug]);
-  const isPublished = course.status === "published" && hasVisitorCounter;
   const courseUrl = `${BASE}/${course.slug}/`;
   const card = document.createElement("article");
-  card.className = `course-card reveal ${meta.className}${isPlanned ? " is-planned" : ""}`;
+  card.className = `course-card ${meta.className}${isPlanned ? " is-planned" : ""}`;
 
   card.dataset.slug = course.slug;
   card.dataset.status = course.status;
   card.dataset.searchText = courseSearchText(course);
+
   const shareTitle = currentLang === "fa" ? course.title : course.en;
-  const titleHtml = currentLang === "fa"
-    ? `<p class="course-title">${formatTitle(course.title)}</p><p class="course-en" dir="ltr">${escapeHtml(course.en)}</p>`
-    : `<p class="course-title">${escapeHtml(course.en)}</p>`;
+  const showEnSub =
+    currentLang === "fa" &&
+    course.title.trim().toLowerCase() !== course.en.trim().toLowerCase();
+  const titleInner =
+    currentLang === "fa"
+      ? `<p class="course-title">${formatTitle(course.title)}</p>${
+          showEnSub ? `<p class="course-en" dir="ltr" translate="no">${escapeHtml(course.en)}</p>` : ""
+        }`
+      : `<p class="course-title">${escapeHtml(course.en)}</p>`;
+
+  const titleMarkup = isPlanned
+    ? `<div class="course-title-wrap">${titleInner}</div>`
+    : `<div class="course-title-wrap"><a class="course-title-link" href="${courseUrl}" target="_blank" rel="noopener noreferrer">${titleInner}</a></div>`;
+
   const statusLabel = dict.statusLabels[course.status] || meta.label;
   const isMultiLang = Array.isArray(course.contentLanguages) && course.contentLanguages.length > 1;
-  const langNote = isMultiLang
-    ? (dict.courseContentLangNoteMulti || dict.courseContentLangNote)
+  const langNote = isPlanned
+    ? dict.plannedNote
+    : isMultiLang
+    ? dict.courseContentLangNoteMulti
     : dict.courseContentLangNote;
-  const localizedDesc = currentLang === "de"
-    ? (COURSE_DESC_DE[course.slug] || COURSE_DESC_EN[course.slug] || course.desc)
-    : currentLang === "en"
-    ? (COURSE_DESC_EN[course.slug] || course.desc)
-    : course.desc;
-  const displayDesc = currentLang === "fa" ? formatDesc(course.desc) : escapeHtml(localizedDesc);
 
-  const cachedCount = courseVisitorsCache[course.slug] ?? KNOWN_COURSE_VISITORS[course.slug]?.baseCount;
-  const visitorCountText = typeof cachedCount === "number"
-    ? Math.round(cachedCount).toLocaleString("en-US")
-    : "…";
+  const openCueHtml = isPlanned
+    ? ""
+    : `<span class="course-open-label" aria-hidden="true">${escapeHtml(
+        course.status === "published"
+          ? dict.openCourseCue
+          : course.status === "near_complete"
+          ? dict.openCourseReviewCue
+          : dict.openCourseDevCue
+      )} ${getExternalIconSvg()}</span>`;
 
-  const visitorsBadgeHtml = isPublished
-    ? `<span class="course-visitors" data-course-visitors="${course.slug}" title="${escapeHtml(dict.courseVisitorsTooltip || dict.visitorsTitle || 'بازدید')}" aria-label="${escapeHtml(dict.courseVisitorsTooltip || dict.visitorsTitle || 'بازدید')}: ${visitorCountText}">
-        <svg class="course-visitors-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="M1.5 8s2.5-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.5 4.5-6.5 4.5-6.5-4.5z"/>
-          <circle cx="8" cy="8" r="2.2"/>
-        </svg>
-        <span class="course-visitors-count">${visitorCountText}</span>
-      </span>`
-    : "";
-
-  card.innerHTML = `
-    <div class="course-top">
-      <a class="course-logo" href="${isPlanned ? "#courses" : courseUrl}"${isPlanned ? "" : ' target="_blank" rel="noopener noreferrer"'} aria-label="${escapeHtml(shareTitle)}">
-        <img src="assets/logos/${course.logo}.svg" alt="" width="48" height="48" loading="lazy" />
-      </a>
-      <div class="course-heading">
-        <a class="course-title-link" href="${isPlanned ? "#courses" : courseUrl}"${isPlanned ? "" : ' target="_blank" rel="noopener noreferrer"'}>
-          ${titleHtml}
-        </a>
-        <button class="course-share" type="button" data-course-url="${courseUrl}" data-course-title="${escapeHtml(shareTitle)}" aria-label="${dict.shareLabel} ${escapeHtml(shareTitle)}">
-          <svg class="course-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M8.3 10.8l7.4-4.2M8.3 13.2l7.4 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-    <p class="course-desc">${displayDesc}</p>
-    ${isPlanned ? "" : `<p class="course-lang-note${isMultiLang ? " is-multilang" : ""}">${escapeHtml(langNote)}</p>`}
-    <div class="course-foot">
-      <div class="course-foot-meta">
-        <a class="course-tag ${meta.className}" href="${isPlanned ? "#courses" : courseUrl}"${isPlanned ? "" : ' target="_blank" rel="noopener noreferrer"'}>${escapeHtml(statusLabel)}</a>
-        ${visitorsBadgeHtml}
-      </div>
-    </div>
-  `;
+  card.innerHTML =
+    '<div class="course-top">' +
+    `<div class="course-logo"><img src="assets/logos/${course.logo}.svg" alt="" width="44" height="44" loading="lazy" decoding="async" /></div>` +
+    '<div class="course-heading">' +
+    titleMarkup +
+    `<button class="course-share" type="button" data-course-url="${courseUrl}" data-course-title="${escapeHtml(shareTitle)}" aria-label="${escapeHtml(dict.shareLabel)} ${escapeHtml(shareTitle)}">${getShareIconSvg()}</button>` +
+    "</div>" +
+    "</div>" +
+    `<p class="course-desc">${getLocalizedDescHtml(course)}</p>` +
+    `<p class="course-lang-note${!isPlanned && isMultiLang ? " is-multilang" : ""}">${escapeHtml(langNote)}</p>` +
+    '<div class="course-foot">' +
+    '<div class="course-foot-meta">' +
+    `<span class="course-tag ${meta.className}">${escapeHtml(statusLabel)}</span>` +
+    getVisitorsBadgeHtml(course) +
+    "</div>" +
+    openCueHtml +
+    "</div>";
 
   return card;
 }
@@ -1708,73 +2866,27 @@ function createCourseCard(course) {
 /** @type {{ filter: string, query: string, status: string }} */
 const courseFilters = { filter: "all", query: "", status: "all" };
 
-/**
- * Normalize search text, ignoring Persian/Arabic letter variants, Arabic
- * vowel marks, tatweel, whitespace, and zero-width formatting characters.
- * Keep punctuation so technical names such as C++ remain distinct.
- *
- * @param {string} text
- * @returns {string}
- */
-function normalizeSearchText(text) {
-  return text.normalize("NFKC").toLowerCase()
-    .replace(/[\u064a\u0649]/g, "\u06cc")
-    .replace(/\u0643/g, "\u06a9")
-    .replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, "")
-    .replace(/[\s\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069]/g, "");
-}
-
-/**
- * Build a language-independent searchable haystack from course metadata.
- *
- * @param {Course} course
- * @returns {string}
- */
-function courseSearchText(course) {
-  const enDesc = (typeof COURSE_DESC_EN !== "undefined" && COURSE_DESC_EN[course.slug]) || "";
-  const deDesc = (typeof COURSE_DESC_DE !== "undefined" && COURSE_DESC_DE[course.slug]) || "";
-  const keywords = Array.isArray(course.keywords) ? course.keywords : [];
-  return normalizeSearchText([course.title, course.en, course.desc, enDesc, deDesc, course.slug, ...keywords].join(" "));
-}
-
-/**
- * Reveal a node so it is visible without waiting for scroll.
- *
- * @param {HTMLElement} node
- * @returns {void}
- */
-function forceReveal(node) {
-  if (node.classList.contains("reveal")) node.classList.add("is-in");
-  node.querySelectorAll(".reveal").forEach((n) => n.classList.add("is-in"));
-}
-
-/**
- * Show or hide category sections and cards based on the active
- * filter chip, search query, and status filter.
- *
- * @returns {void}
- */
 function applyCourseFilters() {
   const root = document.getElementById("course-root");
   const empty = document.getElementById("course-empty");
+  const summaryEl = document.getElementById("catalog-result-summary");
   if (!root || !empty) return;
 
+  const dict = I18N[currentLang] || I18N.fa;
   const query = courseFilters.query;
   const statusFilter = courseFilters.status || "all";
   let visibleTotal = 0;
+  let totalAll = 0;
 
   root.querySelectorAll(".category").forEach((section) => {
     let visibleInSection = 0;
 
     section.querySelectorAll(".course-card").forEach((card) => {
+      totalAll += 1;
       const status = card.dataset.status || "";
       const haystack = card.dataset.searchText || "";
       const matchesQuery = !query || haystack.includes(query);
-
-      let matchesStatus = true;
-      if (statusFilter && statusFilter !== "all") {
-        matchesStatus = status === statusFilter;
-      }
+      const matchesStatus = !statusFilter || statusFilter === "all" || status === statusFilter;
 
       const show = matchesQuery && matchesStatus;
       card.hidden = !show;
@@ -1789,29 +2901,43 @@ function applyCourseFilters() {
     section.style.display = showSection ? "" : "none";
     if (showSection) visibleTotal += visibleInSection;
 
-    const count = section.querySelector(".category-head > p:last-child");
-    if (count) {
-      const dict = I18N[currentLang] || I18N.fa;
-      if (currentLang === "fa") {
-        count.textContent =
-          visibleInSection === 1 ? "۱ دوره" : `${String(visibleInSection).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])} دوره`;
-      } else {
-        count.textContent = `${visibleInSection} ${dict.courseUnit}`;
-      }
+    const countEl = section.querySelector(".category-count");
+    if (countEl) {
+      countEl.textContent = `${formatSimpleNumber(visibleInSection)} ${dict.courseUnit}`;
     }
-
-    if (showSection) forceReveal(section);
   });
+
+  if (summaryEl) {
+    const template = dict.resultSummaryAll || "{shown} / {total}";
+    summaryEl.textContent = template
+      .replace("{shown}", formatSimpleNumber(visibleTotal))
+      .replace("{total}", formatSimpleNumber(totalAll || 89));
+  }
 
   empty.hidden = visibleTotal > 0;
   empty.style.display = visibleTotal > 0 ? "none" : "";
 }
 
-/**
- * Render categories, filter chips, and the course search box.
- *
- * @returns {void}
- */
+function resetAllCatalogFilters() {
+  courseFilters.filter = "all";
+  courseFilters.status = "all";
+  courseFilters.query = "";
+
+  const searchInput = document.getElementById("course-search");
+  const clearSearchBtn = document.getElementById("course-search-clear");
+  if (searchInput) searchInput.value = "";
+  if (clearSearchBtn) clearSearchBtn.hidden = true;
+
+  document.querySelectorAll(".filter-chip").forEach((chip) => {
+    const active = chip.dataset.filter === "all";
+    chip.classList.toggle("is-active", active);
+    chip.setAttribute("aria-selected", active ? "true" : "false");
+  });
+
+  updateStatusFilterUI();
+  applyCourseFilters();
+}
+
 function renderCourses() {
   const root = document.getElementById("course-root");
   const filterBar = document.querySelector(".filter-bar");
@@ -1820,26 +2946,20 @@ function renderCourses() {
   const dict = I18N[currentLang] || I18N.fa;
 
   filterBar.replaceChildren();
-  FILTERS.forEach((f, index) => {
+  FILTERS.forEach((f) => {
     const btn = document.createElement("button");
     const isActive = courseFilters.filter === f.id;
     btn.className = `filter-chip${isActive ? " is-active" : ""}`;
+    btn.id = `filter-tab-${f.id}`;
     btn.type = "button";
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    btn.setAttribute("aria-controls", "course-root");
     btn.dataset.filter = f.id;
     btn.textContent = dict.filterLabels[f.id] || f.label;
-    btn.addEventListener("click", () => {
-      courseFilters.filter = f.id;
-      filterBar.querySelectorAll(".filter-chip").forEach((chip) => {
-        const active = chip === btn;
-        chip.classList.toggle("is-active", active);
-        chip.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      applyCourseFilters();
-    });
     filterBar.appendChild(btn);
   });
+  root.setAttribute("aria-labelledby", `filter-tab-${courseFilters.filter}`);
 
   root.replaceChildren();
   Object.entries(CATEGORIES).forEach(([key, cat]) => {
@@ -1852,18 +2972,27 @@ function renderCourses() {
     const blurb = dict.categoryBlurbs[key] || cat.blurb;
 
     const head = document.createElement("div");
-    head.className = "category-head reveal";
-    head.innerHTML = `
-      <div>
-        <h3>${escapeHtml(title)}</h3>
-        <p>${escapeHtml(blurb)}</p>
-      </div>
-      <p>${cat.courses.length} ${dict.courseUnit}</p>
-    `;
+    head.className = "category-head";
+    head.innerHTML =
+      "<div>" +
+      `<h3>${escapeHtml(title)}</h3>` +
+      `<p class="category-blurb">${escapeHtml(blurb)}</p>` +
+      "</div>" +
+      `<p class="category-count">${formatSimpleNumber(cat.courses.length)} ${escapeHtml(dict.courseUnit)}</p>`;
 
     const grid = document.createElement("div");
     grid.className = "course-grid";
-    cat.courses.forEach((course) => grid.appendChild(createCourseCard(course)));
+
+    // Present active/playable courses ahead of planned roadmap entries within each discipline.
+    const sortedCourses = cat.courses
+      .map((course, idx) => ({ course, idx }))
+      .sort((a, b) => {
+        const diff = (STATUS_PRIORITY[a.course.status] ?? 9) - (STATUS_PRIORITY[b.course.status] ?? 9);
+        return diff !== 0 ? diff : a.idx - b.idx;
+      })
+      .map((entry) => entry.course);
+
+    sortedCourses.forEach((course) => grid.appendChild(createCourseCard(course)));
 
     section.appendChild(head);
     section.appendChild(grid);
@@ -1871,129 +3000,102 @@ function renderCourses() {
   });
 
   applyCourseFilters();
-  setupCourseVisitors();
 }
 
-/**
- * Setup category filter chip clicks.
- *
- * @returns {void}
- */
 function setupFilters() {
   const filterBar = document.querySelector(".filter-bar");
-  if (!filterBar) return;
+  if (filterBar) {
+    filterBar.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest(".filter-chip");
+      if (!btn) return;
+      const filter = btn.dataset.filter;
+      if (!filter) return;
 
-  filterBar.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const btn = target.closest(".filter-chip");
-    if (!btn) return;
-
-    const filter = btn.dataset.filter;
-    if (!filter) return;
-
-    courseFilters.filter = filter;
-
-    filterBar.querySelectorAll(".filter-chip").forEach((chip) => {
-      const active = chip === btn;
-      chip.classList.toggle("is-active", active);
-      chip.setAttribute("aria-selected", active ? "true" : "false");
+      courseFilters.filter = filter;
+      filterBar.querySelectorAll(".filter-chip").forEach((chip) => {
+        const active = chip === btn;
+        chip.classList.toggle("is-active", active);
+        chip.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      document.getElementById("course-root")?.setAttribute("aria-labelledby", `filter-tab-${filter}`);
+      applyCourseFilters();
     });
+  }
 
-    applyCourseFilters();
-  });
+  const emptyResetBtn = document.getElementById("course-empty-reset");
+  if (emptyResetBtn) {
+    emptyResetBtn.addEventListener("click", () => {
+      resetAllCatalogFilters();
+      document.getElementById("course-search")?.focus();
+    });
+  }
 }
 
-/**
- * Setup real-time course search input.
- *
- * @returns {void}
- */
 function setupSearch() {
   const searchInput = document.getElementById("course-search");
+  const clearBtn = document.getElementById("course-search-clear");
   if (!searchInput) return;
 
   const onSearch = () => {
     courseFilters.query = normalizeSearchText(searchInput.value);
+    if (clearBtn) clearBtn.hidden = searchInput.value.length === 0;
     applyCourseFilters();
   };
 
   searchInput.addEventListener("input", onSearch);
   searchInput.addEventListener("search", onSearch);
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && searchInput.value) {
+      event.preventDefault();
+      searchInput.value = "";
+      onSearch();
+    }
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      onSearch();
+      searchInput.focus();
+    });
+  }
+
+  const focusSearch = () => {
+    const navLinks = document.getElementById("nav-links");
+    const burger = document.getElementById("nav-burger");
+    if (navLinks && navLinks.classList.contains("is-open")) {
+      navLinks.classList.remove("is-open");
+      if (burger) {
+        burger.classList.remove("is-open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+    }
+    searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => {
+      searchInput.focus({ preventScroll: true });
+      searchInput.select?.();
+    }, 280);
+  };
 
   const navSearchBtn = document.getElementById("nav-search-btn");
-  if (navSearchBtn) {
-    navSearchBtn.addEventListener("click", () => {
-      // Close mobile menu if open
-      const navLinks = document.getElementById("nav-links");
-      const burger = document.getElementById("nav-burger");
-      if (navLinks && navLinks.classList.contains("is-open")) {
-        navLinks.classList.remove("is-open");
-        if (burger) {
-          burger.classList.remove("is-open");
-          burger.setAttribute("aria-expanded", "false");
-        }
-      }
+  if (navSearchBtn) navSearchBtn.addEventListener("click", focusSearch);
 
-      // Smooth scroll to search input and focus
-      searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => {
-        searchInput.focus({ preventScroll: true });
-        searchInput.select?.();
-      }, 350);
-    });
-  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    focusSearch();
+  });
 }
 
-/**
- * IntersectionObserver-based reveal with safety fallback.
- *
- * @returns {void}
- */
-function setupReveal() {
-  const nodes = Array.from(document.querySelectorAll(".reveal"));
-
-  const show = (node) => node.classList.add("is-in");
-
-  if (!("IntersectionObserver" in window)) {
-    nodes.forEach(show);
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        show(entry.target);
-        observer.unobserve(entry.target);
-      });
-    },
-    { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
-  );
-
-  nodes.forEach((node) => observer.observe(node));
-
-  window.setTimeout(() => {
-    nodes.forEach((node) => {
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 1.2) show(node);
-    });
-  }, 600);
-
-  window.addEventListener(
-    "beforeprint",
-    () => {
-      nodes.forEach(show);
-    },
-    { once: true }
-  );
-}
-
-/**
- * Mobile nav toggle.
- *
- * @returns {void}
- */
 function setupNav() {
   const burger = document.getElementById("nav-burger");
   const links = document.getElementById("nav-links");
@@ -2026,22 +3128,11 @@ function setupNav() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && links.classList.contains("is-open")) {
       closeMenu();
+      burger.focus();
     }
   });
 }
 
-/**
- * Count courses in hero stats.
- *
- * @returns {void}
- */
-
-/**
- * Switch the application language (fa, en, or de).
- *
- * @param {"fa" | "en" | "de"} lang
- * @returns {void}
- */
 function setLanguage(lang) {
   if (!I18N[lang]) return;
   currentLang = lang;
@@ -2075,6 +3166,20 @@ function setLanguage(lang) {
     }
   });
 
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-title");
+    if (key && dict[key] !== undefined) {
+      el.setAttribute("title", dict[key]);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-alt");
+    if (key && dict[key] !== undefined) {
+      el.setAttribute("alt", dict[key]);
+    }
+  });
+
   const searchInput = document.getElementById("course-search");
   if (searchInput) {
     searchInput.setAttribute("placeholder", dict.searchPlaceholder);
@@ -2087,7 +3192,9 @@ function setLanguage(lang) {
   }
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.classList.toggle("is-active", btn.dataset.lang === lang);
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
 
   try {
@@ -2101,12 +3208,15 @@ function setLanguage(lang) {
     window.history.replaceState({}, "", url.toString());
   } catch {}
 
+  renderSandboxState(false);
+  renderReadyShowcase();
+  renderTracks();
   renderCourses();
   setupStats();
+  setupCourseVisitors();
+  updateThemeButtonUI();
 
-  // Donation channels:
-  // Persian (fa): Show both CoffeeBede & Buy Me a Coffee with switcher
-  // Non-Persian (en, de): Only show Buy Me a Coffee (hide CoffeeBede & switcher)
+  // Donation channels: Persian shows CoffeeBede + Buy Me a Coffee switcher; EN/DE shows Buy Me a Coffee only.
   const donateSwitcher = document.querySelector(".donate-switcher");
   const domesticPanel = document.getElementById("donate-panel-domestic");
   const internationalPanel = document.getElementById("donate-panel-international");
@@ -2115,7 +3225,9 @@ function setLanguage(lang) {
   if (lang === "fa") {
     if (donateSwitcher) donateSwitcher.style.display = "";
     if (footerCoffeeBede) footerCoffeeBede.style.display = "";
-    const activeBtn = document.querySelector(".donate-tab-btn.is-active") || document.querySelector('.donate-tab-btn[data-donate-target="domestic"]');
+    const activeBtn =
+      document.querySelector(".donate-tab-btn.is-active") ||
+      document.querySelector('.donate-tab-btn[data-donate-target="domestic"]');
     const target = activeBtn?.dataset.donateTarget || "domestic";
     if (domesticPanel) {
       domesticPanel.classList.toggle("is-active", target === "domestic");
@@ -2139,11 +3251,6 @@ function setLanguage(lang) {
   }
 }
 
-/**
- * Initialize language settings from URL param or localStorage.
- *
- * @returns {void}
- */
 function setupLanguage() {
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2158,11 +3265,11 @@ function setupLanguage() {
   try {
     const params = new URLSearchParams(window.location.search);
     const qLang = params.get("lang");
-    if (qLang && (qLang === "en" || qLang === "de" || qLang === "fa")) {
+    if (qLang === "en" || qLang === "de" || qLang === "fa") {
       detected = qLang;
     } else {
       const stored = localStorage.getItem("aghili-labs:lang");
-      if (stored && (stored === "en" || stored === "de" || stored === "fa")) {
+      if (stored === "en" || stored === "de" || stored === "fa") {
         detected = stored;
       }
     }
@@ -2171,23 +3278,9 @@ function setupLanguage() {
   setLanguage(detected);
 }
 
-function toPersianDigits(val) {
-  const farsi = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
-  return String(val).replace(/\d/g, (d) => farsi[Number(d)]);
-}
-
-/**
- * Last known site-wide visitor total, or `null` until one is known.
- * @type {number | null}
- */
+/** @type {number | null} */
 let currentVisitorsCount = null;
 
-/**
- * Render `currentVisitorsCount` into the hero stat in the active language.
- * Shows an em dash while the shared total is still unknown.
- *
- * @returns {void}
- */
 function updateVisitorsDisplay() {
   const el = document.getElementById("stat-visitors");
   if (!el) return;
@@ -2195,16 +3288,16 @@ function updateVisitorsDisplay() {
   if (typeof count !== "number" || !Number.isFinite(count)) {
     el.textContent = "—";
   } else {
-    el.textContent = currentLang === "fa" ? toPersianDigits(count) : count.toLocaleString("en-US");
+    el.textContent = formatCount(count);
   }
   const dict = I18N[currentLang] || I18N.fa;
   el.title = dict.visitorsTitle || "Visitors";
 }
 
 function setupStats() {
+  const readyEl = document.getElementById("stat-ready");
   const coursesEl = document.getElementById("stat-courses");
   const catsEl = document.getElementById("stat-categories");
-  const freeEl = document.getElementById("stat-free");
   const dict = I18N[currentLang] || I18N.fa;
 
   const allCourses = Object.values(CATEGORIES).flatMap((c) => c.courses);
@@ -2215,82 +3308,65 @@ function setupStats() {
   const nearComplete = allCourses.filter((c) => c.status === "near_complete").length;
   const inDev = allCourses.filter((c) => c.status === "in_development").length;
   const planned = allCourses.filter((c) => c.status === "planned").length;
-  const usable = published + nearComplete;
+  const readyCount = published + nearComplete;
 
-  const formatNum = (n) => (currentLang === "fa" ? toPersianDigits(n) : String(n));
+  if (readyEl) readyEl.textContent = formatSimpleNumber(readyCount);
+  if (coursesEl) coursesEl.textContent = formatSimpleNumber(totalCourses);
+  if (catsEl) catsEl.textContent = formatSimpleNumber(totalCats);
 
-  if (coursesEl) {
-    coursesEl.textContent = formatNum(totalCourses);
-  }
-  if (catsEl) {
-    catsEl.textContent = formatNum(totalCats);
-  }
-  if (freeEl) {
-    freeEl.textContent = currentLang === "fa" ? "۱۰۰٪" : "100%";
-  }
-
-  // Update status summary numbers
   const countPubEl = document.getElementById("count-published");
-  if (countPubEl) countPubEl.textContent = formatNum(published);
+  if (countPubEl) countPubEl.textContent = formatSimpleNumber(published);
 
   const countNearEl = document.getElementById("count-near-complete");
-  if (countNearEl) countNearEl.textContent = formatNum(nearComplete);
+  if (countNearEl) countNearEl.textContent = formatSimpleNumber(nearComplete);
 
   const countDevEl = document.getElementById("count-in-dev");
-  if (countDevEl) countDevEl.textContent = formatNum(inDev);
+  if (countDevEl) countDevEl.textContent = formatSimpleNumber(inDev);
 
   const countPlanEl = document.getElementById("count-planned");
-  if (countPlanEl) countPlanEl.textContent = formatNum(planned);
-
-  // Progress stack bar widths & titles
-  const segPub = document.getElementById("seg-published");
-  const segNear = document.getElementById("seg-near-complete");
-  const segDev = document.getElementById("seg-in-development");
-  const segPlan = document.getElementById("seg-planned");
+  if (countPlanEl) countPlanEl.textContent = formatSimpleNumber(planned);
 
   const pctPublished = Math.round((published / totalCourses) * 100);
   const pctNearComplete = Math.round((nearComplete / totalCourses) * 100);
   const pctInDev = Math.round((inDev / totalCourses) * 100);
   const pctPlanned = 100 - (pctPublished + pctNearComplete + pctInDev);
 
+  const segPub = document.getElementById("seg-published");
+  const segNear = document.getElementById("seg-near-complete");
+  const segDev = document.getElementById("seg-in-development");
+  const segPlan = document.getElementById("seg-planned");
+
   if (segPub) {
     segPub.style.width = `${(published / totalCourses) * 100}%`;
-    segPub.title = `${dict.statusLegendPublished || "منتشرشده"}: ${formatNum(published)} (${formatNum(pctPublished)}%)`;
+    segPub.title = `${dict.statusLegendPublished}: ${formatSimpleNumber(published)} (${formatSimpleNumber(pctPublished)}%)`;
   }
   if (segNear) {
     segNear.style.width = `${(nearComplete / totalCourses) * 100}%`;
-    segNear.title = `${dict.statusLegendNearComplete || "تقریباً تمام"}: ${formatNum(nearComplete)} (${formatNum(pctNearComplete)}%)`;
+    segNear.title = `${dict.statusLegendNearComplete}: ${formatSimpleNumber(nearComplete)} (${formatSimpleNumber(pctNearComplete)}%)`;
   }
   if (segDev) {
     segDev.style.width = `${(inDev / totalCourses) * 100}%`;
-    segDev.title = `${dict.statusLegendInDev || "در حال توسعه"}: ${formatNum(inDev)} (${formatNum(pctInDev)}%)`;
+    segDev.title = `${dict.statusLegendInDev}: ${formatSimpleNumber(inDev)} (${formatSimpleNumber(pctInDev)}%)`;
   }
   if (segPlan) {
     segPlan.style.width = `${(planned / totalCourses) * 100}%`;
-    segPlan.title = `${dict.statusLegendPlanned || "برنامه‌ریزی‌شده"}: ${formatNum(planned)} (${formatNum(pctPlanned)}%)`;
+    segPlan.title = `${dict.statusLegendPlanned}: ${formatSimpleNumber(planned)} (${formatSimpleNumber(pctPlanned)}%)`;
   }
 
+  const formatPct = (p) => (currentLang === "fa" ? `${toPersianDigits(p)}٪` : `${p}%`);
   const pctPubEl = document.getElementById("pct-published");
-  if (pctPubEl) pctPubEl.textContent = currentLang === "fa" ? `${toPersianDigits(pctPublished)}٪` : `${pctPublished}%`;
-
+  if (pctPubEl) pctPubEl.textContent = formatPct(pctPublished);
   const pctNearEl = document.getElementById("pct-near-complete");
-  if (pctNearEl) pctNearEl.textContent = currentLang === "fa" ? `${toPersianDigits(pctNearComplete)}٪` : `${pctNearComplete}%`;
-
+  if (pctNearEl) pctNearEl.textContent = formatPct(pctNearComplete);
   const pctDevEl = document.getElementById("pct-in-development");
-  if (pctDevEl) pctDevEl.textContent = currentLang === "fa" ? `${toPersianDigits(pctInDev)}٪` : `${pctInDev}%`;
-
+  if (pctDevEl) pctDevEl.textContent = formatPct(pctInDev);
   const pctPlanEl = document.getElementById("pct-planned");
-  if (pctPlanEl) pctPlanEl.textContent = currentLang === "fa" ? `${toPersianDigits(pctPlanned)}٪` : `${pctPlanned}%`;
+  if (pctPlanEl) pctPlanEl.textContent = formatPct(pctPlanned);
 
   updateVisitorsDisplay();
   updateStatusFilterUI();
 }
 
-/**
- * Setup status summary card clicks and clear filter action.
- *
- * @returns {void}
- */
 function setupStatusFilter() {
   const container = document.getElementById("course-status-summary");
   if (!container) return;
@@ -2307,14 +3383,11 @@ function setupStatusFilter() {
       return;
     }
 
-    const card = target.closest(".status-card");
+    const card = target.closest(".status-filter-btn");
     if (!card) return;
 
     const filterVal = card.dataset.statusFilter || "all";
-    if (filterVal === "all") {
-      courseFilters.status = "all";
-    } else if (courseFilters.status === filterVal) {
-      // Clicking already active status toggles back to all
+    if (filterVal === "all" || courseFilters.status === filterVal) {
       courseFilters.status = "all";
     } else {
       courseFilters.status = filterVal;
@@ -2325,24 +3398,17 @@ function setupStatusFilter() {
   });
 }
 
-/**
- * Update UI state of status filter cards and active filter banner.
- *
- * @returns {void}
- */
 function updateStatusFilterUI() {
   const dict = I18N[currentLang] || I18N.fa;
   const currentStatus = courseFilters.status || "all";
 
-  // 1. Highlight matching card
-  document.querySelectorAll(".status-card").forEach((card) => {
+  document.querySelectorAll(".status-filter-btn").forEach((card) => {
     const f = card.dataset.statusFilter || "all";
     const isActive = f === currentStatus;
     card.classList.toggle("is-active", isActive);
-    card.setAttribute("aria-selected", isActive ? "true" : "false");
+    card.setAttribute("aria-pressed", isActive ? "true" : "false");
   });
 
-  // 2. Active filter indicator
   const indicator = document.getElementById("status-filter-indicator");
   const textEl = document.getElementById("status-filter-text");
   if (!indicator || !textEl) return;
@@ -2355,42 +3421,25 @@ function updateStatusFilterUI() {
     const allCourses = Object.values(CATEGORIES).flatMap((c) => c.courses);
     const count = allCourses.filter((c) => c.status === currentStatus).length;
     const label = dict.statusLabels[currentStatus] || currentStatus;
-
-    const countFormatted = currentLang === "fa" ? toPersianDigits(count) : String(count);
-    const template = dict.statusFilterActiveText || "فیلتر فعال: {label} ({count} دوره)";
-    textEl.textContent = template.replace("{label}", label).replace("{count}", countFormatted);
+    const template = dict.statusFilterActiveText || "{label} ({count})";
+    textEl.textContent = template
+      .replace("{label}", label)
+      .replace("{count}", formatSimpleNumber(count));
   }
 }
 
-/**
- * Shared site-wide visitor counter, hosted on Abacus (a free, CORS-enabled
- * counting API). The value lives on the Abacus server, so every browser reads
- * the same number.
- */
+/* Iran-Filtering-Resilient Visitor Counter Subsystem */
+
 const VISITOR_COUNTER = {
   api: "https://abacus.jasoncameron.dev",
   namespace: "alisadeghiaghili.github.io",
   key: "aghili-labs-unique-visitors",
-  /**
-   * Visitors recorded before the Abacus counter existed. Added to the server
-   * value on display so the public total carries the earlier history.
-   */
   baseline: 214,
-  /** Set once this browser has been counted; never cleared. */
   countedKey: "aghili-labs:visitor-counted:v1",
-  /** Last total fetched from the server, used only as a placeholder on load. */
   cacheKey: "aghili-labs:visitors:v5",
   timeoutMs: 5000,
 };
 
-/**
- * Request one Abacus endpoint and return the counter value it reports.
- *
- * @param {"get" | "hit"} action `get` reads without changing the value; `hit`
- *   increments it by one and returns the new value.
- * @returns {Promise<number | null>} The counter value, `0` for a counter that
- *   does not exist yet (`get` only), or `null` on any network/HTTP failure.
- */
 async function requestVisitorCounter(action) {
   const { api, namespace, key, timeoutMs } = VISITOR_COUNTER;
   const url = `${api}/${action}/${encodeURIComponent(namespace)}/${encodeURIComponent(key)}`;
@@ -2410,21 +3459,6 @@ async function requestVisitorCounter(action) {
   }
 }
 
-/**
- * Show the site-wide unique visitor total and count this browser exactly once.
- *
- * A browser that has never been counted sends one `hit` (server-side +1) and
- * remembers that in localStorage; every later load only sends a read-only
- * `get`. The displayed number is always the server's value plus
- * `VISITOR_COUNTER.baseline`, so all browsers converge on the same total. The
- * localStorage cache is a placeholder for the first paint and is replaced by
- * the server value as soon as it arrives, even if that value is lower.
- *
- * If localStorage is unavailable the browser cannot be deduplicated, so it is
- * never counted (read-only) rather than counted on every load.
- *
- * @returns {Promise<void>}
- */
 async function setupVisitors() {
   const { baseline, countedKey, cacheKey } = VISITOR_COUNTER;
 
@@ -2450,8 +3484,6 @@ async function setupVisitors() {
   let shouldHit = false;
   try {
     shouldHit = localStorage.getItem(countedKey) === null;
-    // Claim the slot before the request so a second tab opened meanwhile
-    // does not count the same browser twice.
     if (shouldHit) localStorage.setItem(countedKey, new Date().toISOString());
   } catch {
     shouldHit = false;
@@ -2459,14 +3491,15 @@ async function setupVisitors() {
 
   let value = await requestVisitorCounter(shouldHit ? "hit" : "get");
   if (value === null && shouldHit) {
-    // The hit may not have reached the server; release the slot so the next
-    // load retries, and still try to show the shared total now.
     try {
       localStorage.removeItem(countedKey);
     } catch {}
     value = await requestVisitorCounter("get");
   }
-  if (value === null) return;
+  if (value === null) {
+    value = await fetchSyncedCounter(VISITOR_COUNTER.key);
+    if (value === null) return;
+  }
 
   const total = baseline + value;
   currentVisitorsCount = total;
@@ -2476,42 +3509,34 @@ async function setupVisitors() {
   } catch {}
 }
 
-/**
- * Repo-synced snapshot of Abacus counter values, published by
- * .github/workflows/sync-counters.yml. Used when the live counter API is
- * unreachable (e.g. blocked networks): raw.githubusercontent.com stays
- * reachable there. Fetched at most once per page load, shared by all courses.
- * @type {Promise<Record<string, number> | null> | null}
- */
 let syncedCountersPromise = null;
 
 function fetchSyncedCounters() {
   if (!syncedCountersPromise) {
     syncedCountersPromise = (async () => {
-      try {
+      const urls = [
+        "https://raw.githubusercontent.com/alisadeghiaghili/aghili-labs/main/stats/counters.json",
+        "stats/counters.json",
+      ];
+      for (const url of urls) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(
-          "https://raw.githubusercontent.com/alisadeghiaghili/aghili-labs/main/stats/counters.json",
-          { cache: "no-store", signal: controller.signal }
-        );
-        clearTimeout(timer);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data && typeof data === "object" ? data : null;
-      } catch {
-        return null;
+        try {
+          const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && typeof data === "object") return data;
+        } catch {
+        } finally {
+          clearTimeout(timer);
+        }
       }
+      return null;
     })();
   }
   return syncedCountersPromise;
 }
 
-/**
- * Last known Abacus value for a counter key from the repo-synced snapshot.
- * @param {string | undefined} abacusKey
- * @returns {Promise<number | null>}
- */
 async function fetchSyncedCounter(abacusKey) {
   if (!abacusKey) return null;
   const counters = await fetchSyncedCounters();
@@ -2526,27 +3551,16 @@ const REPO_VISITOR_PATHS = [
   "js/visitor.js",
 ];
 
-/**
- * Parse visitor count from badge SVG.
- * Handles both combined ("VISITORS: daily / total") and simple ("VISITORS: total").
- *
- * @param {string} svg
- * @returns {number | null}
- */
 function parseCourseVisitorSvg(svg) {
   if (!svg || typeof svg !== "string") return null;
-
-  // 1. Look for primary count label "VISITORS: <number>" (matches first number in "VISITORS: X / Y")
-  const match = svg.match(/VISITORS:\s*([\d.,]+[KMB]?)/i) ||
-                svg.match(/aria-label=["']VISITORS:\s*([\d.,]+[KMB]?)/i);
+  const match =
+    svg.match(/VISITORS:\s*([\d.,]+[KMB]?)/i) ||
+    svg.match(/aria-label=["']VISITORS:\s*([\d.,]+[KMB]?)/i);
   let raw = match ? match[1] : "";
 
-  // 2. Fallback to extracting first numeric text node before slash or closing tag
   if (!raw) {
     const textMatches = Array.from(svg.matchAll(/>\s*([0-9.,]+[KMB]?)(?:\s*\/|\s*<)/gi));
-    if (textMatches.length > 0) {
-      raw = textMatches[0][1];
-    }
+    if (textMatches.length > 0) raw = textMatches[0][1];
   }
 
   raw = (raw || "").replace(/,/g, "").trim();
@@ -2559,22 +3573,15 @@ function parseCourseVisitorSvg(svg) {
   return Number.isFinite(numeric) && numeric >= 0 ? Math.round(numeric) : null;
 }
 
-/**
- * Dynamically extract visitor counter configuration from the course's GitHub repository.
- * Inspects official repo source files (e.g. src/ui/visitor-counter.ts, js/visitor-counter.js).
- *
- * @param {string} slug
- * @returns {Promise<{ countApi?: string, badgeUrl?: string, baseCount?: number, hasOffset?: boolean } | null>}
- */
 async function fetchRepoVisitorConfig(slug) {
   for (const filePath of REPO_VISITOR_PATHS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      const res = await fetch(`https://raw.githubusercontent.com/alisadeghiaghili/${slug}/main/${filePath}`, {
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
+      const res = await fetch(
+        `https://raw.githubusercontent.com/alisadeghiaghili/${slug}/main/${filePath}`,
+        { signal: controller.signal }
+      );
       if (res.ok) {
         const text = await res.text();
         const badgeMatch = text.match(/BADGE_URL\s*=\s*['"]([^'"]+)['"]/);
@@ -2582,7 +3589,9 @@ async function fetchRepoVisitorConfig(slug) {
         const countApiBaseMatch = text.match(/COUNT_API_BASE\s*=\s*['"]([^'"]+)['"]/);
         const abacusApiMatch = text.match(/COUNTER_API\s*=\s*['"]([^'"]+)['"]/);
         const abacusNamespaceMatch = text.match(/COUNTER_NAMESPACE\s*=\s*['"]([^'"]+)['"]/);
-        const abacusKeyMatch = text.match(/COUNTER_KEY\s*=\s*[`'"](?:\${COURSE_SLUG}|([a-zA-Z0-9_-]+))?([^`'"]*)[`'"]/);
+        const abacusKeyMatch = text.match(
+          /COUNTER_KEY\s*=\s*[`'"](?:\${COURSE_SLUG}|([a-zA-Z0-9_-]+))?([^`'"]*)[`'"]/
+        );
         const baseCountMatch = text.match(/(?:BASE_COUNT|BASELINE_FALLBACK)\s*=\s*(\d+)/);
         const offsetMatch = text.match(/HISTORICAL_OFFSET\s*=\s*(\d+)/);
         const hasOffset = /BASE_COUNT\s*\+\s*\(\s*parsed\s*-\s*1\s*\)/.test(text);
@@ -2590,7 +3599,9 @@ async function fetchRepoVisitorConfig(slug) {
         let countApi = undefined;
         let exactServerCount = false;
         if (countKeyMatch) {
-          const apiBase = countApiBaseMatch ? countApiBaseMatch[1] : "https://countapi.mileshilliard.com/api/v1";
+          const apiBase = countApiBaseMatch
+            ? countApiBaseMatch[1]
+            : "https://countapi.mileshilliard.com/api/v1";
           countApi = `${apiBase}/get/${countKeyMatch[1]}`;
         } else if (abacusApiMatch && abacusNamespaceMatch) {
           const key = abacusKeyMatch
@@ -2599,12 +3610,8 @@ async function fetchRepoVisitorConfig(slug) {
           countApi = `${abacusApiMatch[1]}/get/${abacusNamespaceMatch[1]}/${key}`;
           exactServerCount = true;
         }
-        const badgeUrl = countApi ? undefined : (badgeMatch ? badgeMatch[1] : undefined);
+        const badgeUrl = countApi ? undefined : badgeMatch ? badgeMatch[1] : undefined;
         const baseCount = baseCountMatch ? Number.parseInt(baseCountMatch[1], 10) : undefined;
-        // The file exists but declares none of the recognized counters
-        // (e.g. an Abacus-only client). Report "no config" so the caller
-        // falls back to the curated registry instead of using this empty
-        // result.
         if (!countApi && !badgeUrl && baseCount === undefined) return null;
 
         return {
@@ -2616,36 +3623,26 @@ async function fetchRepoVisitorConfig(slug) {
           exactServerCount,
         };
       }
-    } catch {}
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
   }
   return null;
 }
 
 /**
- * Fetch and resolve the visitor count for a given course slug.
- * Reads config directly from the course repository with seamless fallback.
+ * Fetch and resolve the visitor count for a given course slug with resilient fallback.
  *
  * @param {string} slug
  * @returns {Promise<number | null>}
  */
 async function fetchCourseVisitorCount(slug) {
-  // 1. Prefer curated Abacus configuration (carries exact offset, floor, and
-  //    repo-synced stats/counters.json fallback for filtered networks).
   const known = KNOWN_COURSE_VISITORS[slug];
   let config = known?.abacusApi ? known : await fetchRepoVisitorConfig(slug);
-
-  // 2. Fallback to known registry
-  if (!config) {
-    config = known;
-  }
-
-  // If this course has no visitor counter configured in repo or registry, do not guess
+  if (!config) config = known;
   if (!config) return null;
 
-  // 3. Abacus counter. The course's own counter is the source of truth, so the
-  //    badge always shows the same server total the course site shows. A first
-  //    visit from this browser sends one `hit` so the aghili-labs page view is
-  //    counted too; every later load only `get`s, so no double-counting.
   if (config.abacusApi && config.abacusKey) {
     let countedKey = null;
     let shouldHit = false;
@@ -2656,33 +3653,31 @@ async function fetchCourseVisitorCount(slug) {
     } catch {
       shouldHit = false;
     }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     try {
       const action = shouldHit ? "hit" : "get";
       const url = `${config.abacusApi}/${action}/${encodeURIComponent(config.abacusNamespace)}/${encodeURIComponent(config.abacusKey)}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(url, { cache: "no-store", signal: controller.signal });
-      clearTimeout(timer);
       if (res.ok || (action === "get" && res.status === 404)) {
-        const value = action === "get" && res.status === 404
-          ? 0
-          : Number((await res.json())?.value);
+        const value =
+          action === "get" && res.status === 404 ? 0 : Number((await res.json())?.value);
         if (Number.isInteger(value) && value >= 0) {
           const total = value + (config.historicalOffset || 0);
           return config.baseCount ? Math.max(config.baseCount, total) : total;
         }
       }
-    } catch {}
-    // No valid value: if this was a first visit whose hit may not have reached
-    // the server, release the slot so the next load retries (the visit isn't
-    // lost). Mirrors the site-wide counter's failed-hit handling.
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
+
     if (shouldHit && countedKey) {
       try {
         localStorage.removeItem(countedKey);
       } catch {}
     }
-    // Live counter unreachable (blocked network or outage): fall back to the
-    // repo-synced snapshot so the badge still shows a real number.
+
     const synced = await fetchSyncedCounter(config.abacusKey);
     if (synced !== null) {
       const syncedTotal = synced + (config.historicalOffset || 0);
@@ -2691,13 +3686,11 @@ async function fetchCourseVisitorCount(slug) {
     return config.baseCount ?? null;
   }
 
-  // 4. Try primary CountAPI if available (read-only 'get', zero increment)
   if (config.countApi) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(config.countApi, { signal: controller.signal });
-      clearTimeout(timer);
       if (res.ok) {
         const data = await res.json();
         if (typeof data.value === "number" && Number.isFinite(data.value) && data.value > 0) {
@@ -2706,14 +3699,16 @@ async function fetchCourseVisitorCount(slug) {
           return config.baseCount ? Math.max(config.baseCount, total) : total;
         }
       }
-    } catch {}
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  // 5. Try SVG Badge API (visitorbadge.io) if no countApi configured
   if (config.badgeUrl) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(config.badgeUrl, {
         signal: controller.signal,
         headers: {
@@ -2721,7 +3716,6 @@ async function fetchCourseVisitorCount(slug) {
           "Accept-Language": "en-US,en;q=0.9",
         },
       });
-      clearTimeout(timer);
       if (res.ok) {
         const svg = await res.text();
         const parsed = parseCourseVisitorSvg(svg);
@@ -2732,22 +3726,24 @@ async function fetchCourseVisitorCount(slug) {
           return config.baseCount ? Math.max(config.baseCount, parsed) : parsed;
         }
       }
-    } catch {}
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   return config.baseCount ?? null;
 }
 
-/**
- * Fetch and update visitor counts for all completed/published courses.
- *
- * @returns {Promise<void>}
- */
+/** @type {Map<string, Promise<number | null>>} */
+const courseVisitorsInFlight = new Map();
+/** @type {Set<string>} */
+const courseVisitorsUnavailable = new Set();
+
 async function setupCourseVisitors() {
   const elements = Array.from(document.querySelectorAll("[data-course-visitors]"));
   if (elements.length === 0) return;
 
-  /** @type {Record<string, { count: number, at: number }>} */
   let storage = {};
   try {
     const raw = localStorage.getItem(COURSE_VISITORS_STORAGE_KEY);
@@ -2755,9 +3751,10 @@ async function setupCourseVisitors() {
   } catch {}
 
   const now = Date.now();
-  const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
-
-  const slugs = Array.from(new Set(elements.map((el) => el.getAttribute("data-course-visitors")).filter(Boolean)));
+  const CACHE_TTL = 30 * 60 * 1000;
+  const slugs = Array.from(
+    new Set(elements.map((el) => el.getAttribute("data-course-visitors")).filter(Boolean))
+  );
 
   await Promise.allSettled(
     slugs.map(async (slug) => {
@@ -2765,12 +3762,20 @@ async function setupCourseVisitors() {
       if (cached && typeof cached.count === "number" && Number.isFinite(cached.count) && cached.count > 0) {
         courseVisitorsCache[slug] = cached.count;
         updateCourseVisitorsUI(slug, cached.count);
-        if (now - (cached.at || 0) < CACHE_TTL) {
-          return;
-        }
+        if (now - (cached.at || 0) < CACHE_TTL) return;
       }
 
-      const count = await fetchCourseVisitorCount(slug);
+      if (courseVisitorsUnavailable.has(slug)) return;
+
+      let req = courseVisitorsInFlight.get(slug);
+      if (!req) {
+        req = fetchCourseVisitorCount(slug).finally(() => {
+          courseVisitorsInFlight.delete(slug);
+        });
+        courseVisitorsInFlight.set(slug, req);
+      }
+
+      const count = await req;
       if (count !== null && Number.isFinite(count) && count > 0) {
         courseVisitorsCache[slug] = count;
         storage[slug] = { count, at: Date.now() };
@@ -2778,38 +3783,29 @@ async function setupCourseVisitors() {
           localStorage.setItem(COURSE_VISITORS_STORAGE_KEY, JSON.stringify(storage));
         } catch {}
         updateCourseVisitorsUI(slug, count);
+      } else if (!KNOWN_COURSE_VISITORS[slug]) {
+        courseVisitorsUnavailable.add(slug);
       }
     })
   );
 }
 
-/**
- * Update the DOM elements displaying visitor count for a course slug.
- *
- * @param {string} slug
- * @param {number} count
- * @returns {void}
- */
 function updateCourseVisitorsUI(slug, count) {
   const dict = I18N[currentLang] || I18N.fa;
-  const formatted = Math.round(count).toLocaleString("en-US");
+  const formatted = formatCount(count);
   const targets = document.querySelectorAll(`[data-course-visitors="${slug}"]`);
   targets.forEach((el) => {
     const countEl = el.querySelector(".course-visitors-count");
-    if (countEl) {
-      countEl.textContent = formatted;
-    }
-    el.setAttribute("title", dict.courseVisitorsTooltip || dict.visitorsTitle || "بازدید");
-    el.setAttribute("aria-label", `${dict.courseVisitorsTooltip || "بازدید"}: ${formatted}`);
+    if (countEl) countEl.textContent = formatted;
+    el.hidden = false;
+    const tip = dict.courseVisitorsTooltip || dict.visitorsTitle || "Visitors";
+    el.setAttribute("title", tip);
+    el.setAttribute("aria-label", `${tip}: ${formatted}`);
   });
 }
 
-/**
- * Show a brief toast message.
- *
- * @param {string} message
- * @returns {void}
- */
+/* Toast, Donation Tabs, Clipboard Share & Avatar Fallback */
+
 function showToast(message) {
   let toast = document.getElementById("toast");
   if (!toast) {
@@ -2821,33 +3817,25 @@ function showToast(message) {
     document.body.appendChild(toast);
   }
   toast.textContent = message;
-  toast.classList.remove("is-show");
-  // force restart of the enter transition
-  void toast.offsetWidth;
   toast.classList.add("is-show");
   window.clearTimeout(showToast.timer);
   showToast.timer = window.setTimeout(() => {
     toast.classList.remove("is-show");
-  }, 1800);
+  }, 2000);
 }
-
-/** @type {number | undefined} */
 showToast.timer = undefined;
 
-/**
- * Setup donation method switcher (CoffeeBede vs Buy Me a Coffee).
- *
- * @returns {void}
- */
 function setupDonateTabs() {
   const switcher = document.querySelector(".donate-switcher");
   if (!switcher) return;
 
-  switcher.addEventListener("click", (e) => {
-    const btn = e.target.closest(".donate-tab-btn");
+  switcher.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const btn = target.closest(".donate-tab-btn");
     if (!btn) return;
-    const target = btn.dataset.donateTarget;
-    if (!target) return;
+    const panelKey = btn.dataset.donateTarget;
+    if (!panelKey) return;
 
     switcher.querySelectorAll(".donate-tab-btn").forEach((b) => {
       const active = b === btn;
@@ -2856,14 +3844,13 @@ function setupDonateTabs() {
     });
 
     document.querySelectorAll(".donate-panel").forEach((panel) => {
-      const match = panel.id === `donate-panel-${target}`;
+      const match = panel.id === `donate-panel-${panelKey}`;
       panel.classList.toggle("is-active", match);
       panel.hidden = !match;
     });
   });
 }
 
-/** Copy text, reporting failure when both clipboard methods are unavailable. */
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -2886,16 +3873,16 @@ async function copyText(text) {
     return false;
   } finally {
     input.remove();
-    previousFocus?.focus({ preventScroll: true });
+    previousFocus?.focus?.({ preventScroll: true });
   }
 }
 
-/** Keep a selectable link on the card when automatic copying fails. */
 function showManualCopy(url, button) {
   const card = button.closest(".course-card");
   if (!card) return;
   card.querySelector(".course-copy-fallback")?.remove();
   const dict = I18N[currentLang] || I18N.fa;
+
   const panel = document.createElement("div");
   panel.className = "course-copy-fallback";
   panel.setAttribute("role", "group");
@@ -2925,6 +3912,7 @@ function showManualCopy(url, button) {
       dismiss();
     }
   });
+
   panel.appendChild(label);
   panel.appendChild(close);
   card.appendChild(panel);
@@ -2933,10 +3921,13 @@ function showManualCopy(url, button) {
 }
 
 function setupShare() {
-  const root = document.getElementById("course-root");
-  if (!root) return;
+  const containers = [
+    document.getElementById("course-root"),
+    document.getElementById("ready-grid"),
+  ].filter(Boolean);
+  if (containers.length === 0) return;
 
-  root.addEventListener("click", async (event) => {
+  const onShareClick = async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const btn = target.closest(".course-share");
@@ -2952,7 +3943,8 @@ function setupShare() {
     const dict = I18N[currentLang] || I18N.fa;
     btn.classList.remove("is-copied");
     btn.setAttribute("aria-label", `${dict.shareLabel} ${title}`);
-    if (!await copyText(url)) {
+
+    if (!(await copyText(url))) {
       showToast(dict.copyFailed);
       showManualCopy(url, btn);
       return;
@@ -2966,22 +3958,152 @@ function setupShare() {
       btn.classList.remove("is-copied");
       btn.setAttribute("aria-label", `${dict.shareLabel} ${title}`);
     }, 1600);
+  };
+
+  containers.forEach((container) => {
+    container.addEventListener("click", onShareClick);
   });
 }
 
+function setupAvatarFallback() {
+  const avatar = document.getElementById("founder-avatar");
+  if (!avatar) return;
+  const applyFallback = () => {
+    if (avatar.dataset.fallbackApplied) return;
+    avatar.dataset.fallbackApplied = "1";
+    avatar.src = "assets/brand/mark.png?v=20261031mark2";
+  };
+  avatar.addEventListener("error", applyFallback);
+  if (avatar.complete && avatar.naturalWidth === 0) {
+    applyFallback();
+  }
+  window.setTimeout(() => {
+    if (!avatar.complete || avatar.naturalWidth === 0) {
+      applyFallback();
+    }
+  }, 4500);
+}
+
+function setupTablistKeyboard() {
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tab = target.closest('[role="tab"]');
+    if (!tab) return;
+    const tablist = tab.closest('[role="tablist"]');
+    if (!tablist) return;
+
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]')).filter(
+      (el) => !el.hidden && el.offsetParent !== null
+    );
+    if (tabs.length < 2) return;
+
+    const idx = tabs.indexOf(tab);
+    if (idx === -1) return;
+
+    const isRtl = document.documentElement.dir === "rtl";
+    const isVertical = window.getComputedStyle?.(tablist).flexDirection === "column";
+    let nextIdx = -1;
+    if (event.key === "ArrowRight") nextIdx = (idx + (isRtl ? -1 : 1) + tabs.length) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIdx = (idx + (isRtl ? 1 : -1) + tabs.length) % tabs.length;
+    else if (isVertical && event.key === "ArrowDown") nextIdx = (idx + 1) % tabs.length;
+    else if (isVertical && event.key === "ArrowUp") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = tabs.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextTab = tabs[nextIdx];
+    nextTab.focus();
+    nextTab.click();
+  });
+}
+
+const THEME_STORAGE_KEY = "aghili-labs:theme";
+
+function getCurrentTheme() {
+  return document.documentElement?.dataset?.theme === "dark" ? "dark" : "light";
+}
+
+function updateThemeButtonUI() {
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  const dict = I18N[currentLang] || I18N.fa;
+  const isDark = getCurrentTheme() === "dark";
+  const ariaText = isDark ? dict.themeToLight : dict.themeToDark;
+  const labelText = isDark ? dict.themeLabelLight : dict.themeLabelDark;
+  btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+  btn.setAttribute("aria-label", ariaText);
+  btn.setAttribute("title", ariaText);
+  const label = document.getElementById("theme-toggle-label");
+  if (label) label.textContent = labelText;
+}
+
+function applyTheme(theme, persist = false) {
+  const normalized = theme === "dark" ? "dark" : "light";
+  if (document.documentElement) {
+    document.documentElement.dataset.theme = normalized;
+  }
+  const meta = document.getElementById("meta-theme-color");
+  if (meta) {
+    meta.setAttribute("content", normalized === "dark" ? "#17191D" : "#F1F2F0");
+  }
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+    } catch {}
+  }
+  updateThemeButtonUI();
+}
+
+function setupTheme() {
+  let initial = null;
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light") initial = saved;
+  } catch {}
+  if (!initial) {
+    initial =
+      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+  }
+  applyTheme(initial, false);
+
+  const btn = document.getElementById("theme-toggle");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = getCurrentTheme() === "dark" ? "light" : "dark";
+      applyTheme(next, true);
+    });
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = (event) => {
+      try {
+        if (localStorage.getItem(THEME_STORAGE_KEY)) return;
+      } catch {}
+      applyTheme(event.matches ? "dark" : "light", false);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+  }
+}
+
 function init() {
+  setupTheme();
+  setupSandbox();
+  setupReadyTabs();
   setupLanguage();
-  renderCourses();
   setupFilters();
   setupStatusFilter();
   setupSearch();
   setupNav();
-  setupStats();
-  setupVisitors();
-  setupCourseVisitors();
   setupShare();
   setupDonateTabs();
-  setupReveal();
+  setupTablistKeyboard();
+  setupAvatarFallback();
+  setupVisitors();
   const year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
 }
