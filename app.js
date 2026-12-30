@@ -1222,7 +1222,7 @@ const I18N = {
     sandboxPreviewLabel: "پیش‌نمایش تعاملی مرورگر",
     sandboxReset: "بازنشانی",
     sandboxRun: "اجرا در مرورگر",
-    sandboxHint: "بدون نصب و اجرا در سمت کلاینت",
+    sandboxHint: "بدون نصب، اجرا مستقیم در مرورگر",
     sandboxOutputLabel: "خروجی",
     sandboxPrompts: {
       python: "چالش نمونه (پایتون): مجموع سفارش‌هایی با مبلغ ۱۰۰ یا بیشتر را حساب و چاپ کنید. می‌توانید عددها یا شرط را ویرایش و دوباره اجرا کنید.",
@@ -1249,7 +1249,7 @@ const I18N = {
     langEnShort: "محتوای انگلیسی",
     methodHeading: "چرا یادگیری در Aghili Labs متفاوت است",
     method1Title: "اجرای واقعی در مرورگر، بدون نصب",
-    method1Body: 'هر دوره با موتورهای سمت کلاینت مانند <span class="tech" dir="ltr" translate="no">Pyodide</span>، <span class="tech" dir="ltr" translate="no">WebR</span>، <span class="tech" dir="ltr" translate="no">SQLite Wasm</span> یا فایل‌سیستم شبیه‌سازی‌شده اجرا می‌شود تا بدون درگیری با نصب و تنظیمات، بلافاصله تمرین کنید.',
+    method1Body: "هر دوره مستقیماً در مرورگر شما اجرا می‌شود تا بدون نیاز به نصب ابزار، ساخت محیط مجازی یا درگیری با تنظیمات، بلافاصله وارد تمرین شوید.",
     method2Title: "چالش‌های مرحله‌به‌مرحله با بازخورد فوری",
     method2Body: "مفاهیم به‌جای توضیح‌های طولانی، از طریق تمرین‌های سطح‌بندی‌شده، بررسی آنی خروجی، خطایابی شفاف و ساخت مدل ذهنی دقیق آموزش داده می‌شوند.",
     method3Title: "طراحی‌شده برای فارسی، انگلیسی و آلمانی",
@@ -1430,7 +1430,7 @@ const I18N = {
     sandboxPreviewLabel: "Interactive browser preview",
     sandboxReset: "Reset",
     sandboxRun: "Run in browser",
-    sandboxHint: "Zero install, client-side execution",
+    sandboxHint: "Zero install, runs in your browser",
     sandboxOutputLabel: "Output",
     sandboxPrompts: {
       python: "Sample challenge (Python): sum all orders with value 100 or higher and print the total. Edit the list or threshold and run again.",
@@ -1457,7 +1457,7 @@ const I18N = {
     langEnShort: "English content",
     methodHeading: "How every Aghili Labs course works",
     method1Title: "Real in-browser execution, zero setup",
-    method1Body: 'Courses run client-side through <span class="tech" dir="ltr" translate="no">Pyodide</span>, <span class="tech" dir="ltr" translate="no">WebR</span>, <span class="tech" dir="ltr" translate="no">SQLite Wasm</span>, or virtual filesystems so you start solving problems immediately.',
+    method1Body: "Every course runs directly in your browser so you can start solving problems immediately—without installing tools or configuring environments.",
     method2Title: "Incremental challenges with immediate checks",
     method2Body: "Each topic progresses through leveled exercises, clear error diagnostics, and visual mental models instead of passive walls of slides.",
     method3Title: "Built for Persian, English, and German learners",
@@ -1665,7 +1665,7 @@ const I18N = {
     langEnShort: "Inhalt auf Englisch",
     methodHeading: "Wie die Kurse bei Aghili Labs funktionieren",
     method1Title: "Echte Ausführung im Browser ohne Einrichtung",
-    method1Body: 'Die Kurse laufen clientseitig mit <span class="tech" dir="ltr" translate="no">Pyodide</span>, <span class="tech" dir="ltr" translate="no">WebR</span>, <span class="tech" dir="ltr" translate="no">SQLite Wasm</span> oder virtuellen Dateisystemen, sodass Sie sofort starten können.',
+    method1Body: "Jeder Kurs läuft direkt in Ihrem Browser, sodass Sie ohne Installation oder Einrichtung sofort mit dem Üben beginnen können.",
     method2Title: "Schrittweise Aufgaben mit direkter Prüfung",
     method2Body: "Statt langer Theorieblöcke führen gestufte Übungen, klare Fehlermeldungen und anschauliche Modelle sicher zum Verständnis.",
     method3Title: "Dreisprachig auf Persisch, Englisch und Deutsch",
@@ -2101,7 +2101,7 @@ function evalPythonExpr(expr, vars) {
 
   return {
     error:
-      "Preview limit: supports numeric lists, sum/len/max/min comprehensions, arithmetic, and print(). Open learn-python for full Pyodide.",
+      "Preview limit: supports numeric lists, sum/len/max/min comprehensions, arithmetic, and print(). Open learn-python for the full Python environment.",
   };
 }
 
@@ -2175,7 +2175,7 @@ function evaluatePythonPreview(code) {
     return {
       ok: false,
       matchedTarget: false,
-      text: `Preview limit: cannot run "${line.slice(0, 48)}" here. Open learn-python for the full Pyodide runtime.`,
+      text: `Preview limit: cannot run "${line.slice(0, 48)}" here. Open learn-python for the full Python environment.`,
     };
   }
 
@@ -2304,7 +2304,7 @@ function evaluateSqlPreview(code) {
     return {
       ok: false,
       matchedTarget: false,
-      text: "SQLite Error: query must SELECT from the `sales` table.",
+      text: "SQL Error: query must SELECT from the `sales` table.",
     };
   }
 
@@ -2393,7 +2393,7 @@ function evaluateSqlPreview(code) {
       return {
         ok: false,
         matchedTarget: false,
-        text: "SQLite Error: HAVING requires a GROUP BY clause.",
+        text: "SQL Error: HAVING requires a GROUP BY clause.",
       };
     }
     const havMatch = havingClause.match(
